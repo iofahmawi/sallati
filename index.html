@@ -177,7 +177,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 <div class="modal" id="amodal" hidden>
   <div class="box">
     <h2>حذف</h2>
-    <p>سيتم حذف كل البنود نهائياً وعددها <b id="aCount"></b>. يُنصح بتصدير نسخة احتياطية أولاً. هل تريد المتابعة؟</p>
+    <p>سيتم حذف <span id="aWhat">كل البنود</span> نهائياً وعددها <b id="aCount"></b>. يُنصح بتصدير نسخة احتياطية أولاً. هل تريد المتابعة؟</p>
     <div class="btns"><button class="cancel" id="aCancel">إلغاء</button><button class="add danger" id="aConfirm">حذف</button></div>
   </div>
 </div>
@@ -391,13 +391,13 @@ function render(){
     dots.appendChild(b);
   }
   pager.append(zone(-1),dots,zone(1));
-  if(pages>1){
+  {
     const hs=[...list.children].filter(x=>!x.classList.contains('pg')&&!x.querySelector('.open')).map(x=>x.getBoundingClientRect().height);
     if(hs.length)maxCh=Math.max(maxCh,...hs);
     const gap=parseFloat(getComputedStyle(list).rowGap)||10.75;
     list.style.minHeight=maxCh?(ps*maxCh+(ps-1)*gap)+'px':'';
-  }else list.style.minHeight='';
-  document.body.classList.toggle('paged',pages>1);placePager();lockCheck();
+  }
+  document.body.classList.add('paged');placePager();lockCheck();
 }
 function expandAll(){list.querySelectorAll('.sw.pg').forEach(x=>x.classList.remove('pg'));pager.hidden=true;document.body.classList.remove('paged');lockCheck()}
 function lockCheck(){
@@ -408,7 +408,6 @@ function lockCheck(){
 function placePager(){
   if(pager.hidden)return;
   pager.style.marginTop='';
-  if(pageCount<=1)return;
   const R=document.documentElement.clientHeight-(list.getBoundingClientRect().bottom+window.scrollY);
   pager.style.marginTop=Math.max(10.75,(R-40)/2)+'px';
 }
@@ -625,7 +624,7 @@ $('iConfirm').onclick=()=>{
 $('iCancel').onclick=closeImp;
 imodal.addEventListener('click',e=>{if(e.target===imodal)closeImp()});
 function closeAll(){amodal.hidden=true}
-$('aConfirm').onclick=()=>{items=[];curCat='';qEl.value='';openId=null;save();render();closeAll()};
+$('aConfirm').onclick=()=>{items=delBought?items.filter(i=>!i.done):[];curCat='';qEl.value='';openId=null;save();render();closeAll()};
 $('aCancel').onclick=closeAll;
 amodal.addEventListener('click',e=>{if(e.target===amodal)closeAll()});
 const IC='width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -639,7 +638,7 @@ moreBtn.onclick=()=>{
   const nb=items.filter(i=>i.done).length;
   $('hCart').innerHTML='<svg '+IC+'><g transform="translate(0 -2.6) translate(12 13.25) scale(1.03) translate(-12 -13.25)"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></g></svg><span>السلة</span>';
   $('hBought').innerHTML='<svg '+IC+'><circle cx="12" cy="12" r="8"/><path d="M8.3 12.5l2.5 2.5 4.9-5"/></svg><span>المشتريات'+(nb?' ('+nb+')':'')+'</span>';
-  $('hExport').hidden=!items.length;$('hDel').hidden=!items.length;
+  $('hExport').hidden=!items.length;$('hDel').hidden=tab==='bought'?!nb:!items.length;
   hmenu.hidden=false;
   const r=moreBtn.getBoundingClientRect(),mw=hmenu.offsetWidth;
   hmenu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-mw-8))+'px';
@@ -648,7 +647,8 @@ moreBtn.onclick=()=>{
 $('hColor').onclick=()=>{closeMenu();const r=document.documentElement,g=r.dataset.accent!=='green';if(g)r.dataset.accent='green';else delete r.dataset.accent;try{localStorage.setItem(AKEY,g?'green':'blue')}catch(e){}};
 $('hCart').onclick=()=>{closeMenu();if(tab!=='cart'){tab='cart';openId=null;render()}};
 $('hBought').onclick=()=>{closeMenu();if(tab!=='bought'){tab='bought';openId=null;render()}};
-$('hDel').onclick=()=>{closeMenu();$('aCount').textContent=countWord(items.length);amodal.hidden=false};
+let delBought=false;
+$('hDel').onclick=()=>{closeMenu();delBought=tab==='bought';$('aWhat').textContent=delBought?'كل المشتريات':'كل البنود';$('aCount').textContent=countWord(delBought?items.filter(i=>i.done).length:items.length);amodal.hidden=false};
 $('hExport').onclick=()=>{closeMenu();exportItems()};
 $('hImport').onclick=()=>{closeMenu();fileEl.click()};
 document.addEventListener('pointerdown',e=>{if(!hmenu.hidden&&!e.target.closest('.dmenu')&&!e.target.closest('#moreBtn'))closeMenu()},true);
