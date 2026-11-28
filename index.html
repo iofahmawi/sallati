@@ -380,7 +380,7 @@ function render(){
     el.className='item'+(it.done?' done':'')+(it.id===openId?' open':'');
     el.innerHTML='<div class="r1"><div class="info"><div class="name"></div></div><div class="days"><b></b></div></div><div class="opts"><div class="ntx">'+SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>')+'<span></span></div></div>';
     el.querySelector('.name').textContent=it.name;
-    if(it.offer){const red=!!(it.end&&it.end===ymd(new Date())&&!it.done),pl=document.createElement('span');pl.className='pill'+(red?' pe':'');pl.textContent=red?'ينتهي اليوم':'عرض';el.querySelector('.name').append(pl)}
+    if(it.offer){const td=ymd(new Date()),gone=!!(it.end&&it.end<td&&!it.done),red=gone||!!(it.end&&it.end===td&&!it.done),pl=document.createElement('span');pl.className='pill'+(red?' pe':'');pl.textContent=gone?'انتهى العرض':red?'ينتهي اليوم':'عرض';el.querySelector('.name').append(pl)}
     el.querySelector('b').textContent=it.qty;
     if(it.kg)el.querySelector('.days').classList.add('kg');
     if(it.kg){const k=document.createElement('small');k.textContent='kg';el.querySelector('b').append(k)}
