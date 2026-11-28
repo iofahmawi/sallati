@@ -112,9 +112,10 @@ body.paged .wrap{padding-bottom:0}
 .box p b{color:var(--text)}
 .box input{height:46px}
 .warn{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 11px;height:46px;font-size:15px}
-.pill{display:inline-block;margin-inline-start:11px;vertical-align:middle;font-size:12px;font-weight:700;line-height:1.2;color:#b45309;background:#fef3c7;border-radius:999px;padding:1px 9px 4px;margin-block:-4px;position:relative;top:-1px}
+.pill{display:inline-block;margin-inline-start:11px;vertical-align:middle;font-size:12px;font-weight:700;line-height:1.2;color:#b45309;background:#fef3c7;border-radius:999px;padding:1px 9px 4px;margin-block:-4px;position:relative;top:0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pill{color:#fbbf24;background:rgba(245,158,11,.18)}}
 :root[data-theme="dark"] .pill{color:#fbbf24;background:rgba(245,158,11,.18)}
+.pill.nl{top:0}
 .tgl{position:relative;flex:none;width:42px;height:24px;padding:0;border:0;border-radius:999px;background:var(--border);cursor:pointer;direction:ltr;transition:background .2s}
 .tgl::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .tgl[aria-checked="true"]{background:#f59e0b}
@@ -366,7 +367,7 @@ function render(){
     el.className='item'+(it.done?' done':'')+(it.id===openId?' open':'');
     el.innerHTML='<div class="r1"><div class="info"><div class="name"></div></div><div class="days"><b></b></div></div><div class="opts"><div class="ntx">'+SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>')+'<span></span></div></div>';
     el.querySelector('.name').textContent=it.name;
-    if(it.offer){const pl=document.createElement('span');pl.className='pill';pl.textContent='عرض';el.querySelector('.name').append(pl)}
+    if(it.offer){const pl=document.createElement('span');pl.className='pill'+(/[A-Za-z]/.test(it.name)?'':' nl');pl.textContent='عرض';el.querySelector('.name').append(pl)}
     el.querySelector('b').textContent=it.qty;
     if(it.kg){const k=document.createElement('small');k.textContent='kg';el.querySelector('b').append(k)}
     el.querySelector('.days').addEventListener('click',e=>{e.stopPropagation();startQ(it,el.querySelector('b'))});
