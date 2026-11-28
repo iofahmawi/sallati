@@ -45,7 +45,8 @@ button.add.danger{background:var(--danger)}
 .item.open .r1{align-self:start;padding-top:12.5px}
 .info{flex:1;min-width:0;min-height:21px}
 .name{font-weight:700;font-size:16.5px;overflow-wrap:anywhere}
-.days{text-align:center;min-width:48px}
+.days{text-align:center;min-width:48px;padding:10px 0;margin:-10px 0;cursor:text}
+.days .qin{width:56px;height:30px;margin:-5px 0;padding:0;font:inherit;font-weight:700;line-height:1;text-align:center;direction:ltr;color:var(--accent);background:var(--bg);border:1.5px solid var(--accent);border-radius:8px}
 .days b{display:block;direction:ltr;font-size:20.5px;color:var(--accent);line-height:1}
 .days b small{font-size:17.5px;font-weight:inherit;margin-left:3px}
 .opts{display:none;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--border)}
@@ -367,6 +368,7 @@ function render(){
     if(it.offer){const pl=document.createElement('span');pl.className='pill';pl.textContent='عرض';el.querySelector('.name').append(pl)}
     el.querySelector('b').textContent=it.qty;
     if(it.kg){const k=document.createElement('small');k.textContent='kg';el.querySelector('b').append(k)}
+    el.querySelector('.days').addEventListener('click',e=>{e.stopPropagation();startQ(it,el.querySelector('b'))});
     const nt=el.querySelector('.ntx');
     nt.querySelector('span').textContent=it.note||'لا توجد ملاحظة';
     if(!it.note)nt.classList.add('e');
@@ -413,6 +415,24 @@ function placePager(){
 window.addEventListener('resize',()=>{placePager();lockCheck()});
 window.addEventListener('load',()=>{placePager();lockCheck()});
 window.addEventListener('touchmove',e=>{if(dragActive)e.preventDefault()},{passive:false});
+function startQ(it,b){
+  if(b.querySelector('.qin'))return;
+  const small=b.querySelector('small'),inp=document.createElement('input');
+  inp.type='text';inp.inputMode='decimal';inp.className='qin';inp.value=it.qty;inp.autocomplete='off';
+  b.textContent='';b.append(inp);if(small)b.append(small);
+  let done=false;
+  const fin=ok=>{
+    if(done)return;done=true;
+    if(ok){
+      const q=parseFloat(String(inp.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.'));
+      if(q>0&&isFinite(q)){it.qty=Math.round(q*10000)/10000;save()}
+    }
+    render();
+  };
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}else if(e.key==='Escape'){fin(false)}});
+  inp.addEventListener('blur',()=>fin(true));
+  inp.focus();inp.select();
+}
 function attachSwipe(el,bg,it){
   const sw=el.parentElement;
   let sx=0,sy=0,dx=0,active=false,horiz=null,id=null,timer=null,drag=false,baseTop=0,baseScroll=0,ty=0,lastY=0;
@@ -433,6 +453,7 @@ function attachSwipe(el,bg,it){
   el.addEventListener('contextmenu',e=>e.preventDefault());
   el.addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(e.target.closest('.qin'))return;
     sx=e.clientX;sy=e.clientY;dx=0;active=true;horiz=null;id=e.pointerId;
     clearTimeout(timer);
     timer=setTimeout(()=>{
