@@ -55,6 +55,8 @@ button.add.danger{background:var(--danger)}
 .ntx span{white-space:pre-wrap}
 .ntx.e{color:var(--muted)}
 .stat{height:36px;white-space:nowrap;cursor:pointer;margin-inline-end:3px}
+.dbtn{flex:none;width:48px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--danger);background:transparent;border:0;border-radius:8px;cursor:pointer}
+.dbtn:active{background:var(--bg)}
 .ntx svg,.stat svg{color:var(--accent);flex:none}
 .ntx svg{position:relative;top:-1px}
 #cats{display:flex;gap:8px;overflow-x:auto;margin-top:16px;padding-bottom:14px;margin-bottom:-14px;scrollbar-width:none;--fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
@@ -368,6 +370,10 @@ function render(){
     const nt=el.querySelector('.ntx');
     nt.querySelector('span').textContent=it.note||'لا توجد ملاحظة';
     if(!it.note)nt.classList.add('e');
+    const db=document.createElement('button');db.className='dbtn';db.setAttribute('aria-label','حذف');
+    db.innerHTML='<svg width="18.5" height="18.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></svg>';
+    db.onclick=e=>{e.stopPropagation();askDelete(it)};
+    el.querySelector('.opts').appendChild(db);
     el.addEventListener('click',e=>{if(e.target.closest('.opts'))return;openId=openId===it.id?null:it.id;render()});
     sw.append(bg,el);list.appendChild(sw);
     attachSwipe(el,bg,it);
