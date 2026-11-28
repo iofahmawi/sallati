@@ -203,7 +203,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
 document.querySelector('h1').onclick=()=>{tab=tab==='bought'?'cart':'bought';openId=null;render()};
 const $=id=>document.getElementById(id),list=$('list');
 const SV=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
-const PS=7,norm=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+const isPWA=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+const pageSize=()=>isPWA()?8:7,norm=t=>String(t).toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
 const qEl=$('q'),pager=$('pager'),hmenu=$('hmenu'),moreBtn=$('moreBtn'),fileEl=$('importFile');
 const tgIc=d=>SV('<rect x="4" y="4" width="16" height="16" rx="4"/>'+(d?'<path d="M8.5 12.5l2.5 2.5 4.5-5"/>':''));
 let curCat='',chipSwiped=false,renamingCat=null;
@@ -351,7 +352,7 @@ function render(){
   const nq=norm(qEl.value);
   const view=items.filter(i=>(tab==='bought')===!!i.done&&(!curCat||i.cat===curCat)&&(!nq||norm(i.name).includes(nq)));
   const pgk=nq+'|'+curCat;if(pgk!==pgKey){pgKey=pgk;page=0;maxCh=0}
-  const ps=PS,pages=Math.max(1,Math.ceil(view.length/ps));
+  const ps=pageSize(),pages=Math.max(1,Math.ceil(view.length/ps));
   if(page>pages-1)page=pages-1;pageCount=pages;
   if(!view.length){document.body.classList.remove('paged');lockCheck();list.style.minHeight='';list.innerHTML='<div class="empty">'+(nq||curCat?'لا توجد نتائج':tab==='bought'?'لا توجد مشتريات':'السلة فارغة')+'</div>';return}
   view.forEach((it,i)=>{
@@ -386,7 +387,7 @@ function render(){
     const hs=[...list.children].filter(x=>!x.classList.contains('pg')&&!x.querySelector('.open')).map(x=>x.getBoundingClientRect().height);
     if(hs.length)maxCh=Math.max(maxCh,...hs);
     const gap=parseFloat(getComputedStyle(list).rowGap)||10.75;
-    list.style.minHeight=maxCh?(PS*maxCh+(PS-1)*gap)+'px':'';
+    list.style.minHeight=maxCh?(ps*maxCh+(ps-1)*gap)+'px':'';
   }else list.style.minHeight='';
   document.body.classList.toggle('paged',pages>1);placePager();lockCheck();
 }
@@ -476,7 +477,7 @@ function attachSwipe(el,bg,it){
       items=[...[...list.children].map(x=>x._it).filter(Boolean),...items.filter(i=>i.done)];
       save();
       swiped=true;setTimeout(()=>{swiped=false},300);
-      setTimeout(()=>{page=Math.floor(Math.max(0,items.indexOf(it))/PS);render();window.scrollTo(0,0)},180);
+      setTimeout(()=>{page=Math.floor(Math.max(0,items.indexOf(it))/pageSize());render();window.scrollTo(0,0)},180);
       return;
     }
     el.style.transition='transform .2s';el.style.transform='';
@@ -508,7 +509,7 @@ $('eSave').onclick=()=>{
   const note=eNote.value.trim().slice(0,120);
   const c=eCat.value.trim().slice(0,30),of=eOffer.getAttribute('aria-checked')==='true';
   if(editing){Object.assign(editing,{name:n,qty:q,note});if(c)editing.cat=c;else delete editing.cat;if(of)editing.offer=true;else delete editing.offer;if(isKg)editing.kg=true;else delete editing.kg}
-  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(of)o.offer=true;if(isKg)o.kg=true;items.push(o);tab='cart';$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/PS)}
+  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(of)o.offer=true;if(isKg)o.kg=true;items.push(o);tab='cart';$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/pageSize())}
   save();closeM();render();
 };
 function parseQ(v){
