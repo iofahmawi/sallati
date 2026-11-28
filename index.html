@@ -636,8 +636,8 @@ $('hDel').innerHTML='<svg '+IC+'><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path 
 function closeMenu(){hmenu.hidden=true}
 moreBtn.onclick=()=>{
   if(!hmenu.hidden){closeMenu();return}
-  const nb=items.filter(i=>i.done).length;
-  $('hCart').innerHTML='<svg '+IC+'><g transform="translate(0 -2.6) translate(12 13.25) scale(1.03) translate(-12 -13.25)"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></g></svg><span>السلة</span>';
+  const nb=items.filter(i=>i.done).length,nc=items.length-nb;
+  $('hCart').innerHTML='<svg '+IC+'><g transform="translate(0 -2.6) translate(12 13.25) scale(1.03) translate(-12 -13.25)"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></g></svg><span>السلة'+(nc?' ('+nc+')':'')+'</span>';
   $('hBought').innerHTML='<svg '+IC+'><circle cx="12" cy="12" r="8"/><path d="M8.3 12.5l2.5 2.5 4.9-5"/></svg><span>المشتريات'+(nb?' ('+nb+')':'')+'</span>';
   $('hExport').hidden=!items.length;$('hDel').hidden=tab==='bought'?!nb:!items.length;
   hmenu.hidden=false;
