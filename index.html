@@ -330,7 +330,8 @@ function openCatEdit(c){renamingCat=c;cName.value=c;cmodal.hidden=false;cName.fo
 function closeCat(){cmodal.hidden=true;renamingCat=null}
 $('cSave').onclick=()=>{
   const n=cName.value.trim().slice(0,30);
-  if(!n||!renamingCat)return;
+  if(!renamingCat)return;
+  if(!n){items.forEach(i=>{if(i.cat===renamingCat)delete i.cat});if(curCat===renamingCat)curCat='';catOrder=catOrder.filter(c=>c!==renamingCat);saveCatOrder();save();closeCat();render();return}
   if(n!==renamingCat){items.forEach(i=>{if(i.cat===renamingCat)i.cat=n});if(curCat===renamingCat)curCat=n;catOrder=[...new Set(catOrder.map(c=>c===renamingCat?n:c))];saveCatOrder();save()}
   closeCat();render();
 };
