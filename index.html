@@ -519,7 +519,7 @@ function attachSwipe(el,bg,it){
     const B=tab==='bought';
     bg.style.background=dx<0?(B?'var(--danger)':'var(--accent)'):B?'var(--accent)':'#16a34a';
     bg.style.justifyContent=dx<0?'flex-start':'flex-end';
-    bg.textContent=dx<0?(B?'حذف':'تعديل'):(B?'إرجاع':'إضافة');
+    bg.textContent=dx<0?(B?'حذف':'تعديل'):(B?'إرجاع':'إلى سلتي');
   });
   const end=()=>{
     clearTimeout(timer);
