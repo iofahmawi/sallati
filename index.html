@@ -376,8 +376,8 @@ eCat.addEventListener('input',fillChips);
 const H_BASKET='<path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/>',H_LIST='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>';
 function render(){
   list.innerHTML='';
-  const hm=!items.length?'home':tab==='bought'?'basket':'list',hs=document.querySelector('h1 svg');
-  document.querySelector('h1 span').textContent=hm==='home'?'سلتي':hm==='basket'?'السلة':'القائمة';
+  const hm='basket',hs=document.querySelector('h1 svg');
+  document.querySelector('h1 span').textContent='سلتي';
   if(hs.dataset.m!==hm){hs.dataset.m=hm;hs.innerHTML=hm==='list'?H_LIST:H_BASKET;hs.classList.toggle('lst',hm==='list')}
   renderCats();
   pager.hidden=true;
