@@ -220,7 +220,14 @@ try{if(localStorage.getItem(AKEY)==='green')document.documentElement.dataset.acc
 let items=[],openId=null,swiped=false,editing=null,deleting=null,dragActive=false,tab='cart',maxCh=0,page=0,pgKey='',pageCount=1;
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
-document.querySelector('h1').onclick=()=>{tab=tab==='bought'?'cart':'bought';openId=null;render()};
+function setTab(t){
+  if(t===tab)return;
+  if(t==='bought'){tab='bought';try{history.pushState({b:1},'')}catch(e){}}
+  else{tab='cart';try{if(history.state&&history.state.b)history.back()}catch(e){}}
+}
+try{if(history.state&&history.state.b)history.replaceState(null,'')}catch(e){}
+window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?'bought':'cart';if(t!==tab){tab=t;openId=null;render()}});
+document.querySelector('h1').onclick=()=>{setTab(tab==='bought'?'cart':'bought');openId=null;render()};
 const $=id=>document.getElementById(id),list=$('list');
 const SV=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const isPWA=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
@@ -563,7 +570,7 @@ $('eSave').onclick=()=>{
   const note=eNote.value.trim().slice(0,120);
   const c=eCat.value.trim().slice(0,30),of=eOffer.getAttribute('aria-checked')==='true';
   if(editing){Object.assign(editing,{name:n,qty:q,note});if(c)editing.cat=c;else delete editing.cat;if(of)editing.offer=true;else delete editing.offer;if(of&&eEnd.value)editing.end=eEnd.value;else delete editing.end;if(of&&eFrom.value)editing.start=eFrom.value;else delete editing.start;if(isKg)editing.kg=true;else delete editing.kg}
-  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(of)o.offer=true;if(of&&eEnd.value)o.end=eEnd.value;if(of&&eFrom.value)o.start=eFrom.value;if(isKg)o.kg=true;items.push(o);tab='cart';$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/pageSize())}
+  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(of)o.offer=true;if(of&&eEnd.value)o.end=eEnd.value;if(of&&eFrom.value)o.start=eFrom.value;if(isKg)o.kg=true;items.push(o);setTab('cart');$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/pageSize())}
   save();closeM();render();
 };
 function parseQ(v){
@@ -646,7 +653,7 @@ fileEl.onchange=()=>{
 const imodal=$('imodal'),amodal=$('amodal');
 function closeImp(){imodal.hidden=true;pendingImport=null}
 $('iConfirm').onclick=()=>{
-  if(pendingImport){items=pendingImport;tab='cart';catOrder=pendingCats;saveCatOrder();curCat='';qEl.value='';openId=null;save();render()}
+  if(pendingImport){items=pendingImport;setTab('cart');catOrder=pendingCats;saveCatOrder();curCat='';qEl.value='';openId=null;save();render()}
   closeImp();
 };
 $('iCancel').onclick=closeImp;
@@ -673,8 +680,8 @@ moreBtn.onclick=()=>{
   hmenu.style.top=(r.bottom+6)+'px';
 };
 $('hColor').onclick=()=>{closeMenu();const r=document.documentElement,g=r.dataset.accent!=='green';if(g)r.dataset.accent='green';else delete r.dataset.accent;try{localStorage.setItem(AKEY,g?'green':'blue')}catch(e){}};
-$('hCart').onclick=()=>{closeMenu();if(tab!=='cart'){tab='cart';openId=null;render()}};
-$('hBought').onclick=()=>{closeMenu();if(tab!=='bought'){tab='bought';openId=null;render()}};
+$('hCart').onclick=()=>{closeMenu();if(tab!=='cart'){setTab('cart');openId=null;render()}};
+$('hBought').onclick=()=>{closeMenu();if(tab!=='bought'){setTab('bought');openId=null;render()}};
 let delBought=false;
 $('hDel').onclick=()=>{closeMenu();delBought=tab==='bought';$('aWhat').textContent=delBought?'كل ما في سلتي':'كل البنود';$('aCount').textContent=countWord(delBought?items.filter(i=>i.done).length:items.length);amodal.hidden=false};
 $('hExport').onclick=()=>{closeMenu();exportItems()};
