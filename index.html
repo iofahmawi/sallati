@@ -510,9 +510,9 @@ function attachSwipe(el,bg,it){
     dx=Math.max(-140,Math.min(140,mx));
     el.style.transition='none';el.style.transform='translateX('+dx+'px)';
     const B=tab==='bought';
-    bg.style.background=dx<0?'var(--accent)':B?'var(--danger)':'#16a34a';
+    bg.style.background=dx<0?(B?'var(--danger)':'var(--accent)'):B?'var(--accent)':'#16a34a';
     bg.style.justifyContent=dx<0?'flex-start':'flex-end';
-    bg.textContent=dx<0?(B?'إرجاع':'تعديل'):(B?'حذف':'إضافة');
+    bg.textContent=dx<0?(B?'حذف':'تعديل'):(B?'إرجاع':'إضافة');
   });
   const end=()=>{
     clearTimeout(timer);
@@ -533,7 +533,7 @@ function attachSwipe(el,bg,it){
     setTimeout(()=>{bg.style.background='';bg.textContent=''},200);
     if(horiz){
       swiped=true;setTimeout(()=>{swiped=false},300);
-      if(Math.abs(dx)>=80){const B=tab==='bought';if(dx<0){if(B){it.done=false;save();render()}else openM(it)}else if(B)askDelete(it);else{it.done=true;if(openId===it.id)openId=null;save();render();toast('أُضيف إلى سلتي')}}
+      if(Math.abs(dx)>=80){const B=tab==='bought';if(dx<0){if(B)askDelete(it);else openM(it)}else if(B){it.done=false;save();render()}else{it.done=true;if(openId===it.id)openId=null;save();render();toast('أُضيف إلى سلتي')}}
     }
   };
   el.addEventListener('pointerup',end);
