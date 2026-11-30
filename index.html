@@ -81,8 +81,8 @@ button.add.danger{background:var(--danger)}
 .top.s .sbox input{visibility:visible}
 .top.s h1{flex:none;white-space:nowrap;margin-inline-end:5px}
 .top.s .tools{flex:1;min-width:0}
-.tools #moreBtn,.tools #shareBtn{flex:none;width:38px;padding:0;display:flex;align-items:center;justify-content:center}
-.tools #shareBtn[hidden],.top.s .tools #shareBtn{display:none}
+.tools #moreBtn,.tools #shareBtn,.tools #archBtn{flex:none;width:38px;padding:0;display:flex;align-items:center;justify-content:center}
+.tools #shareBtn[hidden],.tools #archBtn[hidden],.top.s .tools #shareBtn,.top.s .tools #archBtn{display:none}
 .dmenu{position:fixed;z-index:15;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
 .dmenu[hidden]{display:none}
 .dmenu button{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0;padding-inline-start:12px;padding-inline-end:16px;background:transparent;border:0;border-radius:8px;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-align:right;white-space:nowrap}
@@ -168,6 +168,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
     <div class="tools">
       <div class="sbox"><button id="searchBtn" aria-label="بحث"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="q" type="text" placeholder="بحث بالاسم" autocomplete="off" enterkeyhint="search" tabindex="-1"></div>
       <button id="shareBtn" aria-label="مشاركة" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+      <button id="archBtn" aria-label="أرشفة السلة" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></button>
       <button id="moreBtn" aria-label="المزيد"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
@@ -224,7 +225,6 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 <div id="hmenu" class="dmenu" hidden>
   <button id="hCart"></button>
   <button id="hBought"></button>
-  <button id="hArchive"></button>
   <button id="hHist"></button>
   <button id="hColor"></button>
   <button id="hImport"></button>
@@ -408,6 +408,7 @@ eCat.addEventListener('input',fillChips);
 const H_BASKET='<path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/>',H_LIST='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>';
 function render(){
   list.innerHTML='';
+  $('archBtn').hidden=!(tab==='bought'&&items.some(i=>i.done));
   $('shareBtn').hidden=!((tab==='cart'||tab==='bought')&&items.some(i=>!!i.done===(tab==='bought')));
   const hm='basket',hs=document.querySelector('h1 svg');
   document.querySelector('h1 span').textContent='سلتي';
@@ -770,9 +771,7 @@ moreBtn.onclick=()=>{
   const nb=items.filter(i=>i.done).length,nc=items.length-nb;
   $('hCart').innerHTML='<svg '+IC+'><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg><span>القائمة'+(nc?' ('+nc+')':'')+'</span>';
   $('hBought').innerHTML='<svg '+IC+'><g transform="translate(0 -2.6) translate(12 13.25) scale(1.03) translate(-12 -13.25)"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></g></svg><span>السلة'+(nb?' ('+nb+')':'')+'</span>';
-  $('hArchive').innerHTML='<svg '+IC+'><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>أرشفة السلة</span>';
   $('hHist').innerHTML='<svg '+IC.replace('width="20" height="20"','width="18.5" height="18.5"')+'><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>السجل'+(archive.length&&!items.length?' ('+archive.length+')':'')+'</span>';
-  $('hArchive').hidden=!(tab==='bought'&&nb);
   $('hExport').hidden=!items.length&&!archive.length;$('hDel').hidden=tab==='hist'?!archive.length:tab==='bought'?!nb:!items.length;
   hmenu.hidden=false;
   const r=moreBtn.getBoundingClientRect(),mw=hmenu.offsetWidth;
@@ -785,7 +784,7 @@ $('hBought').onclick=()=>{closeMenu();if(tab!=='bought'){setTab('bought');openId
 let delBought=false,delHist=false;
 $('hDel').onclick=()=>{closeMenu();delHist=tab==='hist';delBought=tab==='bought';$('aWhat').textContent=delHist?'كل ما في السجل':delBought?'كل ما في السلة':'كل البنود';$('aCount').textContent=delHist?countRec(archive.length):countWord(delBought?items.filter(i=>i.done).length:items.length);amodal.hidden=false};
 const armodal=$('armodal');
-$('hArchive').onclick=()=>{closeMenu();const n=items.filter(i=>i.done).length;if(!n)return;$('arCount').textContent=countWord(n);armodal.hidden=false};
+$('archBtn').onclick=()=>{closeMenu();const n=items.filter(i=>i.done).length;if(!n)return;$('arCount').textContent=countWord(n);armodal.hidden=false};
 $('arCancel').onclick=()=>{armodal.hidden=true};
 armodal.addEventListener('click',e=>{if(e.target===armodal)armodal.hidden=true});
 $('arConfirm').onclick=()=>{
