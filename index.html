@@ -270,7 +270,7 @@ try{if(history.state&&history.state.b)history.replaceState(null,'')}catch(e){}
 window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
 let showTot=true;
 try{if(localStorage.getItem('sallati-total')==='0')showTot=false}catch(e){}
-const setTot=v=>{showTot=v;try{localStorage.setItem('sallati-total',v?'1':'0')}catch(e){}updTot()};
+const setTot=v=>{showTot=v;try{localStorage.setItem('sallati-total',v?'1':'0')}catch(e){}updTot();updSearch()};
 document.querySelector('h1').onclick=()=>setTot(!showTot);
 document.querySelector('.hc').onclick=()=>setTot(false);
 const $=id=>document.getElementById(id),list=$('list');
@@ -420,6 +420,10 @@ function fillChips(){
 eCat.addEventListener('input',fillChips);
 const H_BASKET='<path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/>',H_LIST='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>';
 const totOf=()=>items.reduce((a,i)=>a+((tab==='bought')===!!i.done&&i.price?i.price*i.qty:0),0);
+function updSearch(){
+  const n=tab==='hist'?archive.length:items.filter(i=>(tab==='bought')===!!i.done).length;
+   document.querySelector('.sbox').style.display=(n>3*pageSize()||(tab!=='hist'&&(!showTot||totOf()<=0))||qEl.value.trim()||document.querySelector('.top').classList.contains('s'))?'':'none'
+}
 function updTot(){
   document.querySelector('.hc').textContent=tab==='hist'||!showTot?'':(t=>t>0?(+t.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2}):'')(totOf());
 }
@@ -431,8 +435,7 @@ function render(){
   const hm='basket',hs=document.querySelector('h1 svg');
   document.querySelector('h1 span').textContent='سلتي';
   updTot();
-  {const n=tab==='hist'?archive.length:items.filter(i=>(tab==='bought')===!!i.done).length;
-   document.querySelector('.sbox').style.display=(n>3*pageSize()||(tab!=='hist'&&totOf()<=0)||qEl.value.trim()||document.querySelector('.top').classList.contains('s'))?'':'none'}
+  updSearch();
   if(hs.dataset.m!==hm){hs.dataset.m=hm;hs.innerHTML=hm==='list'?H_LIST:H_BASKET;hs.classList.toggle('lst',hm==='list')}
   renderCats();
   pager.hidden=true;
