@@ -268,9 +268,11 @@ function setTab(t){
 }
 try{if(history.state&&history.state.b)history.replaceState(null,'')}catch(e){}
 window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
-let showTot=false;
-document.querySelector('h1').onclick=()=>{showTot=!showTot;updTot()};
-document.querySelector('.hc').onclick=()=>{showTot=false;updTot()};
+let showTot=true;
+try{if(localStorage.getItem('sallati-total')==='0')showTot=false}catch(e){}
+const setTot=v=>{showTot=v;try{localStorage.setItem('sallati-total',v?'1':'0')}catch(e){}updTot()};
+document.querySelector('h1').onclick=()=>setTot(!showTot);
+document.querySelector('.hc').onclick=()=>setTot(false);
 const $=id=>document.getElementById(id),list=$('list');
 const SV=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const isPWA=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
