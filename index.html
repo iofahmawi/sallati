@@ -144,6 +144,20 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .btns button{min-width:0;padding:0;width:auto;height:46px}
 button.cancel{font:inherit;font-weight:600;color:var(--text);background:transparent;border:1.25px solid var(--border);border-radius:10px;cursor:pointer}
+.item.rec.open{display:block;padding:0}
+.item.rec.open .r1{padding:12.5px 14px}
+.rec .name{position:relative;top:1px}
+.cnt{flex:none;min-width:48px;text-align:center;direction:ltr;font-size:18.5px;font-weight:700;color:var(--accent);line-height:1;position:relative;top:1px}
+.rl{display:none;border-top:1px solid var(--border);padding:4px 14px 6px;cursor:default}
+.rec.open .rl{display:block}
+.ri{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:7px 0;font-size:15.5px;font-weight:600}
+.ri span:first-child{flex:1;min-width:0;overflow-wrap:anywhere;line-height:22px}
+.ri{cursor:pointer}
+.ri:active{background:var(--bg);box-shadow:0 0 0 6px var(--bg);border-radius:6px}
+.ri em{display:block;line-height:1.35;margin-top:1px;font-style:normal;font-weight:400;font-size:13px;color:var(--muted)}
+.ri .q{flex:none;min-width:48px;text-align:center;line-height:22px;color:var(--accent);font-weight:700}
+.ri .q b{display:block;width:fit-content;margin:0 auto;position:relative;top:1px;direction:ltr;font-size:17px;line-height:22px}
+.ri .q small{position:absolute;left:100%;bottom:3px;margin-left:3px;line-height:1;font-size:14px;font-weight:inherit}
 </style>
 </head>
 <body>
@@ -179,15 +193,15 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 </div>
 <div class="modal" id="dmodal" hidden>
   <div class="box">
-    <h2>حذف البند</h2>
-    <p>هل تريد حذف <b id="dName"></b>؟</p>
+    <h2 id="dTitle">حذف البند</h2>
+    <p><span id="dPre">هل تريد حذف</span> <b id="dName"></b>؟</p>
     <div class="btns"><button class="cancel" id="dCancel">إلغاء</button><button class="add danger" id="dConfirm">حذف</button></div>
   </div>
 </div>
 <div class="modal" id="imodal" hidden>
   <div class="box">
     <h2>استيراد البنود</h2>
-    <p>سيتم استبدال كل البنود الحالية ببنود الملف وعددها <b id="iCount"></b>. هل تريد المتابعة؟</p>
+    <p>سيتم استبدال كل البنود الحالية ببنود الملف وعددها <b id="iCount"></b>.<span id="iArch"></span> هل تريد المتابعة؟</p>
     <div class="btns"><button class="cancel" id="iCancel">إلغاء</button><button class="add danger" id="iConfirm">استبدال</button></div>
   </div>
 </div>
@@ -198,9 +212,19 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
     <div class="btns"><button class="cancel" id="aCancel">إلغاء</button><button class="add danger" id="aConfirm">حذف</button></div>
   </div>
 </div>
+<div class="modal" id="armodal" hidden>
+  <div class="box">
+    <h2>أرشفة السلة</h2>
+    <p>سيتم نقل كل ما في السلة وعدده <b id="arCount"></b> إلى السجل. هل تريد المتابعة؟</p>
+    <div class="btns"><button class="cancel" id="arCancel">إلغاء</button><button class="add" id="arConfirm">أرشفة</button></div>
+  </div>
+</div>
 <div id="hmenu" class="dmenu" hidden>
   <button id="hCart"></button>
   <button id="hBought"></button>
+  <button id="hArchive"></button>
+  <button id="hHist"></button>
+  <button id="hShare"></button>
   <button id="hColor"></button>
   <button id="hImport"></button>
   <button id="hExport"></button>
@@ -220,13 +244,20 @@ try{if(localStorage.getItem(AKEY)==='green')document.documentElement.dataset.acc
 let items=[],openId=null,swiped=false,editing=null,deleting=null,dragActive=false,tab='cart',maxCh=0,page=0,pgKey='',pageCount=1;
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
+const HKEY='sallati-archive';let archive=[],delRec=null;
+try{const v=JSON.parse(localStorage.getItem(HKEY)||'[]');if(Array.isArray(v))archive=v.filter(r=>r&&Array.isArray(r.items))}catch(e){archive=[]}
+const saveArch=()=>{try{localStorage.setItem(HKEY,JSON.stringify(archive))}catch(e){}};
 function setTab(t){
   if(t===tab)return;
-  if(t==='bought'){tab='bought';try{history.pushState({b:1},'')}catch(e){}}
-  else{tab='cart';try{if(history.state&&history.state.b)history.back()}catch(e){}}
+  const was=tab!=='cart';tab=t;
+  try{
+    if(t==='cart'){if(history.state&&history.state.b)history.back()}
+    else if(was)history.replaceState({b:1,t},'');
+    else history.pushState({b:1,t},'');
+  }catch(e){}
 }
 try{if(history.state&&history.state.b)history.replaceState(null,'')}catch(e){}
-window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?'bought':'cart';if(t!==tab){tab=t;openId=null;render()}});
+window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
 document.querySelector('h1').onclick=()=>{setTab(tab==='bought'?'cart':'bought');openId=null;render()};
 const $=id=>document.getElementById(id),list=$('list');
 const SV=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
@@ -381,6 +412,7 @@ function render(){
   if(hs.dataset.m!==hm){hs.dataset.m=hm;hs.innerHTML=hm==='list'?H_LIST:H_BASKET;hs.classList.toggle('lst',hm==='list')}
   renderCats();
   pager.hidden=true;
+  if(tab==='hist'){$('cats').hidden=true;renderHist();return}
   const nq=norm(qEl.value);
   const view=items.filter(i=>(tab==='bought')===!!i.done&&(!curCat||i.cat===curCat)&&(!nq||norm(i.name).includes(nq)));
   const pgk=nq+'|'+curCat;if(pgk!==pgKey){pgKey=pgk;page=0;maxCh=0}
@@ -410,6 +442,47 @@ function render(){
     sw.append(bg,el);list.appendChild(sw);
     attachSwipe(el,bg,it);
   });
+  finishPaged(pages,ps);
+}
+const fmtRec=r=>{const m=String(r.date).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';return m[1]+'/'+m[2]+'/'+m[3]};
+const countRec=n=>n<=2?n+' سجل':n<=10?n+' سجلات':n+' سجلاً';
+function renderHist(){
+  const nq=norm(qEl.value);
+  const view=archive.filter(r=>!nq||r.items.some(x=>norm(x.name).includes(nq)));
+  const pgk=nq+'|H';if(pgk!==pgKey){pgKey=pgk;page=0;maxCh=0}
+  const ps=pageSize(),pages=Math.max(1,Math.ceil(view.length/ps));
+  if(page>pages-1)page=pages-1;pageCount=pages;
+  if(!view.length){document.body.classList.remove('paged');lockCheck();list.style.minHeight='';list.innerHTML='<div class="empty">'+(nq?'لا توجد نتائج':'السجل فارغ')+'</div>';return}
+  view.forEach((r,i)=>{
+    const sw=document.createElement('div');sw.className='sw'+(Math.floor(i/ps)!==page?' pg':'');sw._it=r;
+    const bg=document.createElement('div');bg.className='bg';
+    const el=document.createElement('div');
+    el.className='item rec'+(r.id===openId?' open':'');
+    el.innerHTML='<div class="r1"><div class="info"><div class="name"></div></div><div class="cnt"></div></div><div class="rl"></div>';
+    el.querySelector('.name').textContent=fmtRec(r);
+    el.querySelector('.cnt').textContent=r.items.length;
+    const rl=el.querySelector('.rl');
+    r.items.forEach(x=>{
+      const d=document.createElement('div');d.className='ri';
+      const l=document.createElement('span');l.textContent=x.name;
+      if(x.note){const n=document.createElement('em');n.textContent=x.note;l.append(n)}
+      const q=document.createElement('span');q.className='q';const qb=document.createElement('b');qb.textContent=x.qty;if(x.kg){const k=document.createElement('small');k.textContent='kg';qb.append(k)}q.append(qb);
+      d.append(l,q);rl.appendChild(d);
+      d.addEventListener('click',()=>{
+        const nt=x.note||'';
+        if(items.some(i=>!i.done&&i.name===x.name&&i.qty===x.qty&&(i.note||'')===nt&&!!i.kg===!!x.kg&&(i.cat||'')===(x.cat||''))){toast('موجود في القائمة');return}
+        const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:x.name,qty:x.qty,note:nt,done:false};
+        if(x.cat)o.cat=x.cat;if(x.kg)o.kg=true;
+        items.push(o);save();toast('أُضيف إلى القائمة');
+      });
+    });
+    el.addEventListener('click',e=>{if(e.target.closest('.rl'))return;openId=openId===r.id?null:r.id;render()});
+    sw.append(bg,el);list.appendChild(sw);
+    attachSwipe(el,bg,r);
+  });
+  finishPaged(pages,ps);
+}
+function finishPaged(pages,ps){
   pager.hidden=false;pager.innerHTML='';
   const dots=document.createElement('div');dots.className='dots';
   const zone=d=>{const z=document.createElement('button');z.className='pz';z.setAttribute('aria-label',d<0?'السابق':'التالي');z.onclick=()=>{const n=page+d;if(n>=0&&n<pages){page=n;render()}};return z};
@@ -514,12 +587,12 @@ function attachSwipe(el,bg,it){
       closeMenu();
       try{el.setPointerCapture(id)}catch(_){}
     }
-    dx=Math.max(-140,Math.min(140,mx));
+    dx=Math.max(-140,Math.min(tab==='hist'?0:140,mx));
     el.style.transition='none';el.style.transform='translateX('+dx+'px)';
-    const B=tab==='bought';
-    bg.style.background=dx<0?(B?'var(--danger)':'var(--accent)'):B?'var(--accent)':'#16a34a';
+    const B=tab==='bought',H=tab==='hist';
+    bg.style.background=H?(dx<0?'var(--danger)':''):dx<0?(B?'var(--danger)':'var(--accent)'):B?'var(--accent)':'#16a34a';
     bg.style.justifyContent=dx<0?'flex-start':'flex-end';
-    bg.textContent=dx<0?(B?'حذف':'تعديل'):(B?'إرجاع':'إلى السلة');
+    bg.textContent=H?(dx<0?'حذف':''):dx<0?(B?'حذف':'تعديل'):(B?'إرجاع':'إلى السلة');
   });
   const end=()=>{
     clearTimeout(timer);
@@ -540,7 +613,8 @@ function attachSwipe(el,bg,it){
     setTimeout(()=>{bg.style.background='';bg.textContent=''},200);
     if(horiz){
       swiped=true;setTimeout(()=>{swiped=false},300);
-      if(Math.abs(dx)>=80){const B=tab==='bought';if(dx<0){if(B)askDelete(it);else openM(it)}else if(B){it.done=false;save();render()}else{it.done=true;if(openId===it.id)openId=null;save();render();toast('أُضيف إلى السلة')}}
+      if(tab==='hist'){if(dx<=-80)askDelRec(it)}
+      else if(Math.abs(dx)>=80){const B=tab==='bought';if(dx<0){if(B)askDelete(it);else openM(it)}else if(B){it.done=false;save();render()}else{it.done=true;if(openId===it.id)openId=null;save();render();toast('أُضيف إلى السلة')}}
     }
   };
   el.addEventListener('pointerup',end);
@@ -587,10 +661,12 @@ const stepQ=d=>{
 $('qMinus').onclick=()=>stepQ(-1);$('qPlus').onclick=()=>stepQ(1);
 $('eCancel').onclick=closeM;
 modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
-function askDelete(it){deleting=it;$('dName').textContent=it.name;dmodal.hidden=false}
-function closeDel(){dmodal.hidden=true;deleting=null}
+function askDelete(it){deleting=it;delRec=null;$('dTitle').textContent='حذف البند';$('dPre').textContent='هل تريد حذف';$('dName').textContent=it.name;dmodal.hidden=false}
+function askDelRec(r){deleting=null;delRec=r;$('dTitle').textContent='حذف السجل';$('dPre').textContent='هل تريد حذف سجل';$('dName').textContent=fmtRec(r);dmodal.hidden=false}
+function closeDel(){dmodal.hidden=true;deleting=null;delRec=null}
 $('dConfirm').onclick=()=>{
   if(deleting){items=items.filter(x=>x!==deleting);if(openId===deleting.id)openId=null;save()}
+  else if(delRec){archive=archive.filter(x=>x!==delRec);if(openId===delRec.id)openId=null;saveArch()}
   closeDel();render();
 };
 $('dCancel').onclick=closeDel;
@@ -613,7 +689,7 @@ const countWord=n=>n<=2?n+' بند':n<=10?n+' بنود':n+' بنداً';
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 async function exportItems(){
   try{
-    const blob=new Blob([JSON.stringify({items,catOrder:getCats()},null,2)],{type:'application/json'});
+    const blob=new Blob([JSON.stringify({items,catOrder:getCats(),archive},null,2)],{type:'application/json'});
     const fname='sallati '+ymd(new Date()).split('-').reverse().join('-')+'.json';
     let d=null;
     try{d=window.claude&&claude.use?await claude.use('downloads'):null}catch(_){}
@@ -624,7 +700,7 @@ async function exportItems(){
     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   }catch(e){if(!e||e.code!=='declined')toast('تعذر حفظ الملف')}
 }
-let pendingImport=null,pendingCats=[];
+let pendingImport=null,pendingCats=[],pendingArch=null;
 fileEl.onchange=()=>{
   const f=fileEl.files[0];if(!f)return;
   const rd=new FileReader();
@@ -633,6 +709,24 @@ fileEl.onchange=()=>{
       const raw=JSON.parse(rd.result);const data=Array.isArray(raw)?raw:raw&&raw.items;
       if(!Array.isArray(data))throw 0;
       pendingCats=Array.isArray(raw.catOrder)?raw.catOrder.filter(x=>typeof x==='string').map(x=>x.trim().slice(0,30)).filter(Boolean):[];
+      let arch=null;
+      if(raw&&!Array.isArray(raw)&&Array.isArray(raw.archive)){
+        arch=[];
+        raw.archive.forEach((r,ri)=>{
+          if(!r||!Array.isArray(r.items))return;
+          const its=[];
+          r.items.forEach(x=>{
+            if(!x||typeof x.name!=='string')return;
+            const name=x.name.trim().slice(0,60);if(!name)return;
+            const o={name,qty:typeof x.qty==='number'&&x.qty>0&&isFinite(x.qty)?Math.round(x.qty*10000)/10000:1};
+            const note=typeof x.note==='string'?x.note.trim().slice(0,120):'';if(note)o.note=note;
+            const cat=typeof x.cat==='string'?x.cat.trim().slice(0,30):'';if(cat)o.cat=cat;
+            if(x.kg===true)o.kg=true;its.push(o);
+          });
+          if(!its.length)return;
+          arch.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6)+ri,ts:typeof r.ts==='number'&&isFinite(r.ts)?r.ts:0,date:typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:ymd(new Date()),items:its});
+        });
+      }
       const fresh=[];
       data.forEach(x=>{
         if(!x||typeof x.name!=='string')return;
@@ -643,7 +737,8 @@ fileEl.onchange=()=>{
         const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6)+fresh.length,name,qty,note,done:x.done===true};
         if(cat)o.cat=cat;if(x.offer===true)o.offer=true;if(x.offer===true&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.end))o.end=x.end;if(x.offer===true&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(x.kg===true)o.kg=true;fresh.push(o);
       });
-      if(!fresh.length)throw 0;
+      if(!fresh.length&&!(arch&&arch.length))throw 0;
+      pendingArch=arch;$('iArch').textContent=arch&&arch.length?' وسيُستبدل السجل أيضاً بسجل الملف.':'';
       pendingImport=fresh;$('iCount').textContent=countWord(fresh.length);$('imodal').hidden=false;
     }catch(e){toast('الملف غير صالح')}
     fileEl.value='';
@@ -651,15 +746,15 @@ fileEl.onchange=()=>{
   rd.readAsText(f);
 };
 const imodal=$('imodal'),amodal=$('amodal');
-function closeImp(){imodal.hidden=true;pendingImport=null}
+function closeImp(){imodal.hidden=true;pendingImport=null;pendingArch=null}
 $('iConfirm').onclick=()=>{
-  if(pendingImport){items=pendingImport;setTab('cart');catOrder=pendingCats;saveCatOrder();curCat='';qEl.value='';openId=null;save();render()}
+  if(pendingImport){if(pendingArch){archive=pendingArch;saveArch()}items=pendingImport;setTab('cart');catOrder=pendingCats;saveCatOrder();curCat='';qEl.value='';openId=null;save();render()}
   closeImp();
 };
 $('iCancel').onclick=closeImp;
 imodal.addEventListener('click',e=>{if(e.target===imodal)closeImp()});
 function closeAll(){amodal.hidden=true}
-$('aConfirm').onclick=()=>{items=delBought?items.filter(i=>!i.done):[];curCat='';qEl.value='';openId=null;save();render();closeAll()};
+$('aConfirm').onclick=()=>{if(delHist){archive=[];saveArch()}else items=delBought?items.filter(i=>!i.done):[];curCat='';qEl.value='';openId=null;save();render();closeAll()};
 $('aCancel').onclick=closeAll;
 amodal.addEventListener('click',e=>{if(e.target===amodal)closeAll()});
 const IC='width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -673,7 +768,12 @@ moreBtn.onclick=()=>{
   const nb=items.filter(i=>i.done).length,nc=items.length-nb;
   $('hCart').innerHTML='<svg '+IC+'><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg><span>القائمة'+(nc?' ('+nc+')':'')+'</span>';
   $('hBought').innerHTML='<svg '+IC+'><g transform="translate(0 -2.6) translate(12 13.25) scale(1.03) translate(-12 -13.25)"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></g></svg><span>السلة'+(nb?' ('+nb+')':'')+'</span>';
-  $('hExport').hidden=!items.length;$('hDel').hidden=tab==='bought'?!nb:!items.length;
+  $('hArchive').innerHTML='<svg '+IC+'><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg><span>أرشفة السلة</span>';
+  $('hHist').innerHTML='<svg '+IC.replace('width="20" height="20"','width="18.5" height="18.5"')+'><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span>السجل'+(archive.length&&!items.length?' ('+archive.length+')':'')+'</span>';
+  $('hShare').innerHTML='<svg '+IC+'><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span>مشاركة</span>';
+  $('hShare').hidden=!(tab==='cart'&&nc);
+  $('hArchive').hidden=!(tab==='bought'&&nb);
+  $('hExport').hidden=!items.length&&!archive.length;$('hDel').hidden=tab==='hist'?!archive.length:tab==='bought'?!nb:!items.length;
   hmenu.hidden=false;
   const r=moreBtn.getBoundingClientRect(),mw=hmenu.offsetWidth;
   hmenu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-mw-8))+'px';
@@ -682,8 +782,79 @@ moreBtn.onclick=()=>{
 $('hColor').onclick=()=>{closeMenu();const r=document.documentElement,g=r.dataset.accent!=='green';if(g)r.dataset.accent='green';else delete r.dataset.accent;try{localStorage.setItem(AKEY,g?'green':'blue')}catch(e){}};
 $('hCart').onclick=()=>{closeMenu();if(tab!=='cart'){setTab('cart');openId=null;render()}};
 $('hBought').onclick=()=>{closeMenu();if(tab!=='bought'){setTab('bought');openId=null;render()}};
-let delBought=false;
-$('hDel').onclick=()=>{closeMenu();delBought=tab==='bought';$('aWhat').textContent=delBought?'كل ما في السلة':'كل البنود';$('aCount').textContent=countWord(delBought?items.filter(i=>i.done).length:items.length);amodal.hidden=false};
+let delBought=false,delHist=false;
+$('hDel').onclick=()=>{closeMenu();delHist=tab==='hist';delBought=tab==='bought';$('aWhat').textContent=delHist?'كل ما في السجل':delBought?'كل ما في السلة':'كل البنود';$('aCount').textContent=delHist?countRec(archive.length):countWord(delBought?items.filter(i=>i.done).length:items.length);amodal.hidden=false};
+const armodal=$('armodal');
+$('hArchive').onclick=()=>{closeMenu();const n=items.filter(i=>i.done).length;if(!n)return;$('arCount').textContent=countWord(n);armodal.hidden=false};
+$('arCancel').onclick=()=>{armodal.hidden=true};
+armodal.addEventListener('click',e=>{if(e.target===armodal)armodal.hidden=true});
+$('arConfirm').onclick=()=>{
+  const d=items.filter(i=>i.done);
+  if(d.length){
+    archive.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),ts:Date.now(),date:ymd(new Date()),items:d.map(i=>{const o={name:i.name,qty:i.qty};if(i.note)o.note=i.note;if(i.cat)o.cat=i.cat;if(i.kg)o.kg=true;return o})});
+    items=items.filter(i=>!i.done);openId=null;saveArch();save();armodal.hidden=true;render();toast('تمت الأرشفة');
+  }else armodal.hidden=true;
+};
+$('hShare').onclick=()=>{closeMenu();shareCart()};
+async function shareCart(){
+  const its=items.filter(i=>!i.done);if(!its.length)return;
+  const cs=getComputedStyle(document.documentElement),V=n=>cs.getPropertyValue(n).trim();
+  const cBg=V('--bg'),cCard=V('--card'),cText=V('--text'),cMuted=V('--muted'),cAcc=V('--accent'),cBd=V('--border');
+  const FONT='system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif',W=360,P=16,IN=14,QW=48,GAP=12;
+  const nameW=W-2*P-2*IN-QW-GAP;
+  const setF=(c,w,s)=>{c.font=w+' '+s+'px '+FONT};
+  const mc=document.createElement('canvas').getContext('2d');mc.direction='rtl';
+  const wrap=(c,txt,maxW)=>{const ws=String(txt).split(/\s+/).filter(Boolean),ls=[];let cur='';ws.forEach(w=>{const tr=cur?cur+' '+w:w;if(!cur||c.measureText(tr).width<=maxW)cur=tr;else{ls.push(cur);cur=w}});if(cur)ls.push(cur);return ls.length?ls:['']};
+  const rows=its.map(it=>{
+    setF(mc,600,15.5);const nl=wrap(mc,it.name,nameW);
+    let ol=[];if(it.note){setF(mc,400,13);ol=wrap(mc,it.note,nameW)}
+    const h=Math.max(36,7+nl.length*22+(ol.length?1+ol.length*17.5:0)+7);
+    return{it,nl,ol,h};
+  });
+  const headH=46,rowsH=4+rows.reduce((a,r)=>a+r.h,0)+6,cardH=headH+1+rowsH,H=P+cardH+P;
+  const S=Math.min(5,Math.sqrt(12e6/(W*H)));
+  const cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.ceil(H*S);
+  const c=cv.getContext('2d');c.scale(cv.width/W,cv.height/H);
+  c.fillStyle=cBg;c.fillRect(0,0,W,H);
+  const x0=P,y0=P,cw=W-2*P,r=14;
+  const rr=(x,y,w,h,rad)=>{c.beginPath();c.moveTo(x+rad,y);c.arcTo(x+w,y,x+w,y+h,rad);c.arcTo(x+w,y+h,x,y+h,rad);c.arcTo(x,y+h,x,y,rad);c.arcTo(x,y,x+w,y,rad);c.closePath()};
+  rr(x0+.5,y0+.5,cw-1,cardH-1,r);c.fillStyle=cCard;c.fill();c.lineWidth=1;c.strokeStyle=cBd;c.stroke();
+  const rx=x0+cw-IN,cx=x0+IN+QW/2;
+  c.textBaseline='middle';
+  c.direction='rtl';c.textAlign='right';setF(c,700,16.5);c.fillStyle=cText;
+  c.fillText(fmtRec({date:ymd(new Date())}),rx,y0+headH/2+1);
+  c.direction='ltr';c.textAlign='center';setF(c,700,18.5);c.fillStyle=cAcc;
+  c.fillText(String(its.length),cx,y0+headH/2+1);
+  c.fillStyle=cBd;c.fillRect(x0+1,y0+headH,cw-2,1);
+  let y=y0+headH+1+4;
+  rows.forEach(rw=>{
+    c.direction='rtl';c.textAlign='right';setF(c,600,15.5);c.fillStyle=cText;
+    rw.nl.forEach((l,k)=>c.fillText(l,rx,y+7+k*22+11));
+    if(rw.ol.length){setF(c,400,13);c.fillStyle=cMuted;rw.ol.forEach((l,k)=>c.fillText(l,rx,y+7+rw.nl.length*22+1+k*17.5+8.75))}
+    c.direction='ltr';c.textAlign='center';setF(c,700,17);c.fillStyle=cAcc;
+    const qy=y+7+11+1,qs=String(rw.it.qty);
+    c.fillText(qs,cx,qy);
+    if(rw.it.kg){const w=c.measureText(qs).width;c.textAlign='left';setF(c,700,14);c.fillText('kg',cx+w/2+3,qy+1)}
+    y+=rw.h;
+  });
+  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
+  if(!blob){toast('تعذر إنشاء الصورة');return}
+  const fname='sallati '+ymd(new Date()).split('-').reverse().join('-')+'.png';
+  try{
+    const file=new File([blob],fname,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  try{
+    let d=null;
+    try{d=window.claude&&claude.use?await claude.use('downloads'):null}catch(_){}
+    if(d){await d.save({filename:fname,data:blob});return}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  }catch(e){if(!e||e.code!=='declined')toast('تعذر حفظ الصورة')}
+}
+$('hHist').onclick=()=>{closeMenu();if(tab!=='hist'){setTab('hist');openId=null;render()}};
 $('hExport').onclick=()=>{closeMenu();exportItems()};
 $('hImport').onclick=()=>{closeMenu();fileEl.click()};
 document.addEventListener('pointerdown',e=>{if(!hmenu.hidden&&!e.target.closest('.dmenu')&&!e.target.closest('#moreBtn'))closeMenu()},true);
@@ -691,7 +862,7 @@ window.addEventListener('scroll',closeMenu,{passive:true});
 window.addEventListener('resize',closeMenu);
 function fitModals(){
   const v=window.visualViewport;
-  [modal,dmodal,imodal,amodal,cmodal].forEach(m=>{
+  [modal,dmodal,imodal,amodal,cmodal,armodal].forEach(m=>{
     const st=m.style,bx=m.firstElementChild;
     if(m.hidden||!v){st.top=st.height=st.bottom=st.alignItems=st.paddingTop=st.paddingBottom='';bx.style.maxHeight=bx.style.overflow='';return}
     st.top=v.offsetTop+'px';st.height=v.height+'px';st.bottom='auto';
@@ -699,7 +870,7 @@ function fitModals(){
     else{st.alignItems='flex-start';st.paddingTop='15px';st.paddingBottom='0';bx.style.maxHeight='none';bx.style.overflow='visible'}
   });
 }
-[modal,dmodal,imodal,amodal,cmodal].forEach(m=>new MutationObserver(fitModals).observe(m,{attributes:true,attributeFilter:['hidden']}));
+[modal,dmodal,imodal,amodal,cmodal,armodal].forEach(m=>new MutationObserver(fitModals).observe(m,{attributes:true,attributeFilter:['hidden']}));
 if(window.visualViewport){visualViewport.addEventListener('resize',fitModals);visualViewport.addEventListener('scroll',fitModals)}
 const add=()=>{if($('name').value.trim())openM()};
 $('addBtn').onclick=add;
