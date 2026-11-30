@@ -31,6 +31,8 @@ h1 svg{color:var(--accent);flex:none;position:relative;top:-2px}
 h1 svg.lst{top:-.5px}
 .hc{direction:ltr;font-size:17px;font-weight:600;color:var(--text);line-height:1;position:relative;top:1px;margin-right:3px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--border)}
 .hc:empty,.top.s .hc{display:none}
+.tools .hc{flex:none;top:0;margin:0;height:38px;padding:0 12px;display:flex;align-items:center;border-radius:10px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.tools .hc:empty{display:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 0 16px}
 .form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:10px}
 input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 11px;height:42px;width:100%}
@@ -169,8 +171,9 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 <body>
 <div class="wrap">
   <div class="top">
-    <h1><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></svg><span>القائمة</span><small class="hc"></small></h1>
+    <h1><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></svg><span>القائمة</span></h1>
     <div class="tools">
+      <small class="hc"></small>
       <div class="sbox"><button id="searchBtn" aria-label="بحث"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="q" type="text" placeholder="بحث بالاسم" autocomplete="off" enterkeyhint="search" tabindex="-1"></div>
       <button id="shareBtn" aria-label="مشاركة" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button id="archBtn" aria-label="أرشفة السلة" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></button>
@@ -191,7 +194,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
     <h2 id="eTitle">إضافة بند</h2>
     <input id="eName" maxlength="60" autocomplete="off">
     <div class="warn"><span id="eQL" style="cursor:pointer;-webkit-user-select:none;user-select:none">العدد</span><div class="stp"><button type="button" id="qMinus" aria-label="إنقاص">−</button><input id="eQty" type="text" inputmode="decimal" autocomplete="off"><button type="button" id="qPlus" aria-label="زيادة">+</button></div></div>
-    <div class="warn"><label for="ePrice">السعر</label><input id="ePrice" type="text" inputmode="decimal" autocomplete="off" style="width:110px;direction:ltr"></div>
+    <div class="warn"><label for="ePrice">السعر</label><div class="stp" style="width:126px;justify-content:center"><input id="ePrice" type="text" inputmode="decimal" autocomplete="off" style="width:100px;direction:ltr"></div></div>
     <div class="warn"><span>عرض</span><button type="button" class="tgl" id="eOffer" role="switch" aria-checked="false" aria-label="عرض"></button></div>
     <div class="warn dtm" id="eEndW" hidden><div class="dfld"><span>من</span><span class="tv" id="eFromT"></span><input id="eFrom" type="date" aria-label="من"></div><div class="dfld"><span>إلى</span><span class="tv" id="eEndT"></span><input id="eEnd" type="date" aria-label="إلى"></div></div>
     <input id="eNote" placeholder="ملاحظة (اختياري)" maxlength="120" autocomplete="off">
@@ -267,6 +270,7 @@ try{if(history.state&&history.state.b)history.replaceState(null,'')}catch(e){}
 window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
 let showTot=false;
 document.querySelector('h1').onclick=()=>{showTot=!showTot;updTot()};
+document.querySelector('.hc').onclick=()=>{showTot=false;updTot()};
 const $=id=>document.getElementById(id),list=$('list');
 const SV=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const isPWA=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
@@ -414,7 +418,7 @@ function fillChips(){
 eCat.addEventListener('input',fillChips);
 const H_BASKET='<path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/>',H_LIST='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>';
 function updTot(){
-  document.querySelector('.hc').textContent=tab==='hist'||!showTot?'':(t=>t>0?(+t.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3}):'')(items.reduce((a,i)=>a+((tab==='bought')===!!i.done&&i.price?i.price*i.qty:0),0));
+  document.querySelector('.hc').textContent=tab==='hist'||!showTot?'':(t=>t>0?(+t.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2}):'')(items.reduce((a,i)=>a+((tab==='bought')===!!i.done&&i.price?i.price*i.qty:0),0));
 }
 function render(){
   list.innerHTML='';
