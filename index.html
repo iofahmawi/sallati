@@ -430,6 +430,8 @@ function render(){
   const hm='basket',hs=document.querySelector('h1 svg');
   document.querySelector('h1 span').textContent='سلتي';
   updTot();
+  {const n=tab==='hist'?archive.length:items.filter(i=>(tab==='bought')===!!i.done).length;
+   document.querySelector('.sbox').style.display=(n>3*pageSize()||qEl.value.trim()||document.querySelector('.top').classList.contains('s'))?'':'none'}
   if(hs.dataset.m!==hm){hs.dataset.m=hm;hs.innerHTML=hm==='list'?H_LIST:H_BASKET;hs.classList.toggle('lst',hm==='list')}
   renderCats();
   pager.hidden=true;
