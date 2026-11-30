@@ -29,6 +29,8 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 h1{font-size:22px;margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
 h1 svg{color:var(--accent);flex:none;position:relative;top:-2px}
 h1 svg.lst{top:-.5px}
+.hc{direction:ltr;font-size:17px;font-weight:600;color:var(--text);line-height:1;position:relative;top:1px;margin-right:3px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--border)}
+.hc:empty,.top.s .hc{display:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 0 16px}
 .form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:10px}
 input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 11px;height:42px;width:100%}
@@ -167,7 +169,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 <body>
 <div class="wrap">
   <div class="top">
-    <h1><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></svg><span>القائمة</span></h1>
+    <h1><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></svg><span>القائمة</span><small class="hc"></small></h1>
     <div class="tools">
       <div class="sbox"><button id="searchBtn" aria-label="بحث"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="q" type="text" placeholder="بحث بالاسم" autocomplete="off" enterkeyhint="search" tabindex="-1"></div>
       <button id="shareBtn" aria-label="مشاركة" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
@@ -189,6 +191,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
     <h2 id="eTitle">إضافة بند</h2>
     <input id="eName" maxlength="60" autocomplete="off">
     <div class="warn"><span id="eQL" style="cursor:pointer;-webkit-user-select:none;user-select:none">العدد</span><div class="stp"><button type="button" id="qMinus" aria-label="إنقاص">−</button><input id="eQty" type="text" inputmode="decimal" autocomplete="off"><button type="button" id="qPlus" aria-label="زيادة">+</button></div></div>
+    <div class="warn"><label for="ePrice">السعر</label><input id="ePrice" type="text" inputmode="decimal" autocomplete="off" style="width:110px;direction:ltr"></div>
     <div class="warn"><span>عرض</span><button type="button" class="tgl" id="eOffer" role="switch" aria-checked="false" aria-label="عرض"></button></div>
     <div class="warn dtm" id="eEndW" hidden><div class="dfld"><span>من</span><span class="tv" id="eFromT"></span><input id="eFrom" type="date" aria-label="من"></div><div class="dfld"><span>إلى</span><span class="tv" id="eEndT"></span><input id="eEnd" type="date" aria-label="إلى"></div></div>
     <input id="eNote" placeholder="ملاحظة (اختياري)" maxlength="120" autocomplete="off">
@@ -262,7 +265,8 @@ function setTab(t){
 }
 try{if(history.state&&history.state.b)history.replaceState(null,'')}catch(e){}
 window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
-document.querySelector('h1').onclick=()=>{setTab(tab==='bought'?'cart':'bought');openId=null;render()};
+let showTot=false;
+document.querySelector('h1').onclick=()=>{showTot=!showTot;updTot()};
 const $=id=>document.getElementById(id),list=$('list');
 const SV=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const isPWA=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
@@ -409,6 +413,9 @@ function fillChips(){
 }
 eCat.addEventListener('input',fillChips);
 const H_BASKET='<path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/>',H_LIST='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>';
+function updTot(){
+  document.querySelector('.hc').textContent=tab==='hist'||!showTot?'':(t=>t>0?(+t.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3}):'')(items.reduce((a,i)=>a+((tab==='bought')===!!i.done&&i.price?i.price*i.qty:0),0));
+}
 function render(){
   list.innerHTML='';
   document.querySelector('.form').hidden=tab==='hist';
@@ -416,6 +423,7 @@ function render(){
   $('shareBtn').hidden=!((tab==='cart'||tab==='bought')&&items.some(i=>!!i.done===(tab==='bought')));
   const hm='basket',hs=document.querySelector('h1 svg');
   document.querySelector('h1 span').textContent='سلتي';
+  updTot();
   if(hs.dataset.m!==hm){hs.dataset.m=hm;hs.innerHTML=hm==='list'?H_LIST:H_BASKET;hs.classList.toggle('lst',hm==='list')}
   renderCats();
   pager.hidden=true;
@@ -481,7 +489,7 @@ function renderHist(){
         const nt=x.note||'';
         if(items.some(i=>!i.done&&i.name===x.name&&i.qty===x.qty&&(i.note||'')===nt&&!!i.kg===!!x.kg&&(i.cat||'')===(x.cat||''))){toast('موجود في القائمة');return}
         const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:x.name,qty:x.qty,note:nt,done:false};
-        if(x.cat)o.cat=x.cat;if(x.kg)o.kg=true;
+        if(x.cat)o.cat=x.cat;if(x.kg)o.kg=true;if(x.price)o.price=x.price;
         items.push(o);save();toast('أُضيف إلى القائمة');
       };
       let rsx=0,rsy=0,rdx=0,ract=false,rhz=null,rid=null;
@@ -672,26 +680,31 @@ eOffer.onclick=()=>{const on=eOffer.getAttribute('aria-checked')!=='true';if(!on
 const eQL=$('eQL');let isKg=false;
 const setKg=v=>{isKg=!!v;eQL.textContent=isKg?'الوزن':'العدد'};
 eQL.onclick=()=>setKg(!isKg);
-const modal=$('modal'),eName=$('eName'),eQty=$('eQty'),eNote=$('eNote'),dmodal=$('dmodal');
+const modal=$('modal'),eName=$('eName'),eQty=$('eQty'),eNote=$('eNote'),dmodal=$('dmodal'),ePrice=$('ePrice');
 function openM(it){
   editing=it||null;$('eTitle').textContent=it?'تعديل البند':'إضافة بند';
-  eName.value=it?it.name:$('name').value.trim();eQty.value=it?it.qty:1;eNote.value=it?it.note||'':'';eCat.value=it?it.cat||'':curCat;fillChips();setOffer(!!(it&&it.offer));eEnd.value=it&&it.end||'';eFrom.value=it&&it.start||'';syncEnd();setKg(!!(it&&it.kg));
+  eName.value=it?it.name:$('name').value.trim();eQty.value=it?it.qty:1;ePrice.value=it&&it.price?it.price:'';eNote.value=it?it.note||'':'';eCat.value=it?it.cat||'':curCat;fillChips();setOffer(!!(it&&it.offer));eEnd.value=it&&it.end||'';eFrom.value=it&&it.start||'';syncEnd();setKg(!!(it&&it.kg));
   modal.hidden=false;
 }
 function closeM(){modal.hidden=true;editing=null}
 $('eSave').onclick=()=>{
   const n=eName.value.trim().slice(0,60);if(!n)return;
-  const q=parseQ(eQty.value);
+  const q=parseQ(eQty.value),pr=parsePrice(ePrice.value);
   const note=eNote.value.trim().slice(0,120);
   const c=eCat.value.trim().slice(0,30),of=eOffer.getAttribute('aria-checked')==='true';
-  if(editing){Object.assign(editing,{name:n,qty:q,note});if(c)editing.cat=c;else delete editing.cat;if(of)editing.offer=true;else delete editing.offer;if(of&&eEnd.value)editing.end=eEnd.value;else delete editing.end;if(of&&eFrom.value)editing.start=eFrom.value;else delete editing.start;if(isKg)editing.kg=true;else delete editing.kg}
-  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(of)o.offer=true;if(of&&eEnd.value)o.end=eEnd.value;if(of&&eFrom.value)o.start=eFrom.value;if(isKg)o.kg=true;items.push(o);setTab('cart');$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/pageSize())}
+  if(editing){Object.assign(editing,{name:n,qty:q,note});if(pr)editing.price=pr;else delete editing.price;if(c)editing.cat=c;else delete editing.cat;if(of)editing.offer=true;else delete editing.offer;if(of&&eEnd.value)editing.end=eEnd.value;else delete editing.end;if(of&&eFrom.value)editing.start=eFrom.value;else delete editing.start;if(isKg)editing.kg=true;else delete editing.kg}
+  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(pr)o.price=pr;if(of)o.offer=true;if(of&&eEnd.value)o.end=eEnd.value;if(of&&eFrom.value)o.start=eFrom.value;if(isKg)o.kg=true;items.push(o);setTab('cart');$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/pageSize())}
   save();closeM();render();
 };
 function parseQ(v){
   const s=String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.');
   let q=parseFloat(s);if(!(q>0)||!isFinite(q))q=1;
   return Math.round(q*10000)/10000;
+}
+function parsePrice(v){
+  const s=String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،]/g,'.');
+  const p=parseFloat(s);
+  return p>0&&isFinite(p)?Math.round(p*10000)/10000:0;
 }
 const stepQ=d=>{
   const q=parseQ(eQty.value);let n;
@@ -762,7 +775,7 @@ fileEl.onchange=()=>{
             const o={name,qty:typeof x.qty==='number'&&x.qty>0&&isFinite(x.qty)?Math.round(x.qty*10000)/10000:1};
             const note=typeof x.note==='string'?x.note.trim().slice(0,120):'';if(note)o.note=note;
             const cat=typeof x.cat==='string'?x.cat.trim().slice(0,30):'';if(cat)o.cat=cat;
-            if(x.kg===true)o.kg=true;its.push(o);
+            if(x.kg===true)o.kg=true;if(typeof x.price==='number'&&x.price>0&&isFinite(x.price))o.price=Math.round(x.price*10000)/10000;its.push(o);
           });
           if(!its.length)return;
           arch.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,6)+ri,ts:typeof r.ts==='number'&&isFinite(r.ts)?r.ts:0,date:typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)?r.date:ymd(new Date()),items:its});
@@ -776,7 +789,7 @@ fileEl.onchange=()=>{
         const note=typeof x.note==='string'?x.note.trim().slice(0,120):'';
         const cat=typeof x.cat==='string'?x.cat.trim().slice(0,30):'';
         const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6)+fresh.length,name,qty,note,done:x.done===true};
-        if(cat)o.cat=cat;if(x.offer===true)o.offer=true;if(x.offer===true&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.end))o.end=x.end;if(x.offer===true&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(x.kg===true)o.kg=true;fresh.push(o);
+        if(cat)o.cat=cat;if(typeof x.price==='number'&&x.price>0&&isFinite(x.price))o.price=Math.round(x.price*10000)/10000;if(x.offer===true)o.offer=true;if(x.offer===true&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.end))o.end=x.end;if(x.offer===true&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(x.kg===true)o.kg=true;fresh.push(o);
       });
       if(!fresh.length&&!(arch&&arch.length))throw 0;
       pendingArch=arch||[];$('iArch').textContent=arch&&arch.length?' وسيُستبدل السجل أيضاً بسجل الملف.':archive.length?' وسيُحذف السجل الحالي لأن الملف لا يحتوي سجلاً.':'';
@@ -828,7 +841,7 @@ armodal.addEventListener('click',e=>{if(e.target===armodal)armodal.hidden=true})
 $('arConfirm').onclick=()=>{
   const d=items.filter(i=>i.done);
   if(d.length){
-    archive.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),ts:Date.now(),date:ymd(new Date()),items:d.map(i=>{const o={name:i.name,qty:i.qty};if(i.note)o.note=i.note;if(i.cat)o.cat=i.cat;if(i.kg)o.kg=true;return o})});
+    archive.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,6),ts:Date.now(),date:ymd(new Date()),items:d.map(i=>{const o={name:i.name,qty:i.qty};if(i.note)o.note=i.note;if(i.cat)o.cat=i.cat;if(i.kg)o.kg=true;if(i.price)o.price=i.price;return o})});
     items=items.filter(i=>!i.done);openId=null;saveArch();save();armodal.hidden=true;render();toast('تمت الأرشفة');
   }else armodal.hidden=true;
 };
