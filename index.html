@@ -149,15 +149,16 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .item.rec.open .r1{padding:12.5px 14px}
 .rec .name{position:relative;top:1px}
 .cnt{flex:none;min-width:48px;text-align:center;direction:ltr;font-size:18.5px;font-weight:700;color:var(--accent);line-height:1;position:relative;top:1px}
-.rl{display:none;border-top:1px solid var(--border);padding:4px 14px 6px;cursor:default}
+.rl{display:none;border-top:1px solid var(--border);padding:0 14px;cursor:default}
 .rec.open .rl{display:block}
-.ri{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:7px 0;font-size:15.5px;font-weight:600}
+.ri{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:15.5px;font-weight:600}
 .ri span:first-child{flex:1;min-width:0;overflow-wrap:anywhere;line-height:22px}
 .ri{cursor:pointer}
+.ri+.ri{border-top:1px solid var(--border)}
 .ri:active{background:var(--bg);box-shadow:0 0 0 6px var(--bg);border-radius:6px}
 .ri em{display:block;line-height:1.35;margin-top:1px;font-style:normal;font-weight:400;font-size:13px;color:var(--muted)}
 .ri .q{flex:none;min-width:48px;text-align:center;line-height:22px;color:var(--accent);font-weight:700}
-.ri .q b{display:block;width:fit-content;margin:0 auto;position:relative;top:1px;direction:ltr;font-size:17px;line-height:22px}
+.ri .q b{display:block;width:fit-content;margin:0 auto;position:relative;top:0;direction:ltr;font-size:17px;line-height:22px}
 .ri .q small{position:absolute;left:100%;bottom:3px;margin-left:3px;line-height:1;font-size:14px;font-weight:inherit}
 </style>
 </head>
