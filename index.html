@@ -598,7 +598,7 @@ function attachSwipe(el,bg,it){
       if(Math.abs(mx)<8&&Math.abs(my)<8)return;
       clearTimeout(timer);
       horiz=Math.abs(mx)>Math.abs(my);
-      if(!horiz){active=false;return}
+      if(!horiz||(tab==='hist'&&el.classList.contains('open'))){active=false;return}
       closeMenu();
       try{el.setPointerCapture(id)}catch(_){}
     }
