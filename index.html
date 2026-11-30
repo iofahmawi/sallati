@@ -753,7 +753,7 @@ fileEl.onchange=()=>{
         if(cat)o.cat=cat;if(x.offer===true)o.offer=true;if(x.offer===true&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.end))o.end=x.end;if(x.offer===true&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(x.kg===true)o.kg=true;fresh.push(o);
       });
       if(!fresh.length&&!(arch&&arch.length))throw 0;
-      pendingArch=arch;$('iArch').textContent=arch&&arch.length?' وسيُستبدل السجل أيضاً بسجل الملف.':'';
+      pendingArch=arch||[];$('iArch').textContent=arch&&arch.length?' وسيُستبدل السجل أيضاً بسجل الملف.':archive.length?' وسيُحذف السجل الحالي لأن الملف لا يحتوي سجلاً.':'';
       pendingImport=fresh;$('iCount').textContent=countWord(fresh.length);$('imodal').hidden=false;
     }catch(e){toast('الملف غير صالح')}
     fileEl.value='';
