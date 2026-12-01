@@ -21,6 +21,9 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-accent="green"]{--accent:#059669}
 @media (prefers-color-scheme:dark){:root[data-accent="green"]:not([data-theme="light"]){--accent:#34d399}}
 :root[data-theme="dark"][data-accent="green"]{--accent:#34d399}
+:root[data-accent="purple"]{--accent:#6C3EDE}
+@media (prefers-color-scheme:dark){:root[data-accent="purple"]:not([data-theme="light"]){--accent:#9a7cf2}}
+:root[data-theme="dark"][data-accent="purple"]{--accent:#9a7cf2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
@@ -252,7 +255,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 </div>
 <script>
 const KEY='sallati-items',AKEY='sallati-accent';
-try{if(localStorage.getItem(AKEY)==='green')document.documentElement.dataset.accent='green'}catch(e){}
+try{const a=localStorage.getItem(AKEY);if(a==='green'||a==='purple')document.documentElement.dataset.accent=a}catch(e){}
 let items=[],openId=null,swiped=false,editing=null,deleting=null,dragActive=false,tab='cart',maxCh=0,page=0,pgKey='',pageCount=1;
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
@@ -848,7 +851,7 @@ moreBtn.onclick=()=>{
   hmenu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-mw-8))+'px';
   hmenu.style.top=(r.bottom+6)+'px';
 };
-$('hColor').onclick=()=>{closeMenu();const r=document.documentElement,g=r.dataset.accent!=='green';if(g)r.dataset.accent='green';else delete r.dataset.accent;try{localStorage.setItem(AKEY,g?'green':'blue')}catch(e){}};
+$('hColor').onclick=()=>{closeMenu();const r=document.documentElement,c=r.dataset.accent,n=!c?'green':c==='green'?'purple':'blue';if(n==='blue')delete r.dataset.accent;else r.dataset.accent=n;try{localStorage.setItem(AKEY,n)}catch(e){}};
 $('hCart').onclick=()=>{closeMenu();if(tab!=='cart'){setTab('cart');openId=null;render()}};
 $('hBought').onclick=()=>{closeMenu();if(tab!=='bought'){setTab('bought');openId=null;render()}};
 let delBought=false,delHist=false;
