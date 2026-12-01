@@ -873,6 +873,8 @@ async function shareCart(){
   const setF=(c,w,s)=>{c.font=w+' '+s+'px '+FONT};
   const mc=document.createElement('canvas').getContext('2d');mc.direction='rtl';
   const wrap=(c,txt,maxW)=>{const ws=String(txt).split(/\s+/).filter(Boolean),ls=[];let cur='';ws.forEach(w=>{const tr=cur?cur+' '+w:w;if(!cur||c.measureText(tr).width<=maxW)cur=tr;else{ls.push(cur);cur=w}});if(cur)ls.push(cur);return ls.length?ls:['']};
+  const tot=its.length;
+  const draw=async its=>{
   const rows=its.map((it,idx)=>{
     setF(mc,600,15.5);const nl=wrap(mc,it.name,nameW);
     let ol=[];if(it.note){setF(mc,400,13);ol=wrap(mc,it.note,nameW)}
@@ -892,7 +894,7 @@ async function shareCart(){
   c.direction='rtl';c.textAlign='right';setF(c,700,16.5);c.fillStyle=cText;
   c.fillText(fmtRec({date:ymd(new Date())}),rx,y0+headH/2+1);
   c.direction='ltr';c.textAlign='center';setF(c,700,18.5);c.fillStyle=cAcc;
-  c.fillText(String(its.length),cx,y0+headH/2+1);
+  c.fillText(String(tot),cx,y0+headH/2+1);
   c.fillStyle=cBd;c.fillRect(x0+1,y0+headH,cw-2,1);
   let y=y0+headH+1;
   rows.forEach((rw,idx)=>{
@@ -906,21 +908,29 @@ async function shareCart(){
     if(rw.it.kg){const w=c.measureText(qs).width;c.textAlign='left';setF(c,700,14);c.fillText('kg',cx+w/2+3,qy+1)}
     y+=rw.h-(idx?1:0);
   });
-  const blob=await new Promise(res=>cv.toBlob(res,'image/png'));
-  if(!blob){toast('تعذر إنشاء الصورة');return}
-  const fname='sallati '+ymd(new Date()).split('-').reverse().join('-')+'.png';
+  return new Promise(res=>cv.toBlob(res,'image/png'));
+  };
+  const PER=12,base='sallati '+ymd(new Date()).split('-').reverse().join('-'),n=Math.ceil(its.length/PER),files=[];
+  for(let k=0;k<n;k++){
+    const blob=await draw(its.slice(k*PER,(k+1)*PER));
+    if(!blob){toast('تعذر إنشاء الصورة');return}
+    files.push({blob,fname:base+(n>1?' ('+(k+1)+')':'')+'.png'});
+  }
   try{
-    const file=new File([blob],fname,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+    const fl=files.map(f=>new File([f.blob],f.fname,{type:'image/png'}));
+    if(navigator.canShare&&navigator.canShare({files:fl})){await navigator.share({files:fl});return}
   }catch(e){if(e&&e.name==='AbortError')return}
   try{
     let d=null;
     try{d=window.claude&&claude.use?await claude.use('downloads'):null}catch(_){}
-    if(d){await d.save({filename:fname,data:blob});return}
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download=fname;
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+    for(const f of files){
+      if(d){await d.save({filename:f.fname,data:f.blob});continue}
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(f.blob);a.download=f.fname;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+      if(n>1)await new Promise(r=>setTimeout(r,400));
+    }
   }catch(e){if(!e||e.code!=='declined')toast('تعذر حفظ الصورة')}
 }
 $('hHist').onclick=()=>{closeMenu();if(tab!=='hist'){setTab('hist');openId=null;render()}};
