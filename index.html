@@ -115,6 +115,7 @@ body.paged .wrap{padding-bottom:0}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal[hidden]{display:none}
 .box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto}
+.box>*{flex:none}
 .box h2{margin:0 0 4px;font-size:18px;text-align:center}
 .box p{margin:0 0 6px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
 .box p b{color:var(--text)}
@@ -910,7 +911,7 @@ async function shareCart(){
   });
   return new Promise(res=>cv.toBlob(res,'image/png'));
   };
-  const PER=12,base='sallati '+ymd(new Date()).split('-').reverse().join('-'),n=Math.ceil(its.length/PER),files=[];
+  const PER=14,base='sallati '+ymd(new Date()).split('-').reverse().join('-'),n=Math.ceil(its.length/PER),files=[];
   for(let k=0;k<n;k++){
     const blob=await draw(its.slice(k*PER,(k+1)*PER));
     if(!blob){toast('تعذر إنشاء الصورة');return}
@@ -939,18 +940,26 @@ $('hImport').onclick=()=>{closeMenu();fileEl.click()};
 document.addEventListener('pointerdown',e=>{if(!hmenu.hidden&&!e.target.closest('.dmenu')&&!e.target.closest('#moreBtn'))closeMenu()},true);
 window.addEventListener('scroll',closeMenu,{passive:true});
 window.addEventListener('resize',closeMenu);
+function liftBox(bx,v){
+  bx.style.transform='';
+  const a=document.activeElement;if(!a||a===bx||!bx.contains(a))return;
+  const r=a.getBoundingClientRect(),b=bx.getBoundingClientRect(),vb=v.offsetTop+v.height;
+  const d=Math.max(0,Math.min(r.bottom+12-vb,b.bottom+8-vb));
+  if(d)bx.style.transform='translateY('+(-d)+'px)';
+}
 function fitModals(){
   const v=window.visualViewport;
   [modal,dmodal,imodal,amodal,cmodal,armodal].forEach(m=>{
     const st=m.style,bx=m.firstElementChild;
-    if(m.hidden||!v){st.top=st.height=st.bottom=st.alignItems=st.paddingTop=st.paddingBottom='';bx.style.maxHeight=bx.style.overflow='';return}
+    if(m.hidden||!v){st.top=st.height=st.bottom=st.alignItems=st.paddingTop=st.paddingBottom='';bx.style.maxHeight=bx.style.overflow=bx.style.transform='';return}
     st.top=v.offsetTop+'px';st.height=v.height+'px';st.bottom='auto';
-    if(bx.scrollHeight+34<=v.height){st.alignItems='';st.paddingTop=st.paddingBottom='';bx.style.maxHeight=bx.style.overflow=''}
-    else{st.alignItems='flex-start';st.paddingTop='15px';st.paddingBottom='0';bx.style.maxHeight='none';bx.style.overflow='visible'}
+    if(bx.scrollHeight+34<=v.height){st.alignItems='';st.paddingTop=st.paddingBottom='';bx.style.maxHeight=bx.style.overflow=bx.style.transform=''}
+    else{st.alignItems='flex-start';st.paddingTop='8px';st.paddingBottom='0';bx.style.maxHeight='none';bx.style.overflow='visible';liftBox(bx,v)}
   });
 }
 [modal,dmodal,imodal,amodal,cmodal,armodal].forEach(m=>new MutationObserver(fitModals).observe(m,{attributes:true,attributeFilter:['hidden']}));
 if(window.visualViewport){visualViewport.addEventListener('resize',fitModals);visualViewport.addEventListener('scroll',fitModals)}
+document.addEventListener('focusin',e=>{const t=e.target;if(!t.closest||!t.closest('.modal .box'))return;setTimeout(fitModals,350)});
 const add=()=>{if($('name').value.trim())openM()};
 $('addBtn').onclick=add;
 $('name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
