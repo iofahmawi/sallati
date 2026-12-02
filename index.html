@@ -157,6 +157,8 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .item.rec.open{display:block;padding:0}
 .item.rec.open .r1{padding:12.5px 14px}
 .rec .name{position:relative;top:1px}
+.cnt.hl{min-width:0;height:20px}
+.cnt.hl span{position:absolute;top:50%;margin-top:-10px;line-height:20px;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
 .cnt{flex:none;min-width:48px;text-align:center;direction:ltr;font-size:18.5px;font-weight:700;color:var(--accent);line-height:1;position:relative;top:1px}
 .rl{display:none;border-top:1px solid var(--border);padding:0 14px;cursor:default}
 .rec.open .rl{display:block}
@@ -169,9 +171,11 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .rt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:15.5px;font-weight:700}
 .rt span:first-child{line-height:22px;position:relative;top:-2.5px}
 .rt span:last-child{flex:none;min-width:48px;text-align:center;direction:ltr;color:var(--accent);font-size:17px;line-height:22px;position:relative;top:-1px}
-.ri .pr small{font-size:14px;margin-left:3px;font-weight:inherit}
+.ri .pr .pb{display:block;width:fit-content;margin:0;position:relative}
+.ri .pr small{position:absolute;left:100%;bottom:1px;margin-left:3px;line-height:1;font-size:14px;font-weight:inherit}
 .ri .pr{flex:none;direction:ltr;text-align:left;font-size:17px;font-weight:700;color:var(--muted);line-height:22px;white-space:nowrap}
-.ri em{display:block;line-height:1.35;margin-top:1px;font-style:normal;font-weight:400;font-size:13px;color:var(--muted)}
+.ri em{display:none;line-height:1.35;margin-top:1px;font-style:normal;font-weight:400;font-size:13px;color:var(--muted)}
+.ri.sh em{display:block}
 .ri .q{flex:none;min-width:48px;text-align:center;line-height:22px;color:var(--accent);font-weight:700}
 .ri .q b{display:block;width:fit-content;margin:0 auto;position:relative;top:0;direction:ltr;font-size:17px;line-height:22px}
 .ri .q small{position:absolute;left:100%;bottom:3px;margin-left:3px;line-height:1;font-size:14px;font-weight:inherit}
@@ -484,6 +488,7 @@ function render(){
 const fmtRec=r=>{const m=String(r.date).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';return m[1]+'/'+m[2]+'/'+m[3]};
 const countRec=n=>n<=2?n+' سجل':n<=10?n+' سجلات':n+' سجلاً';
 const mcv=document.createElement('canvas').getContext('2d');
+const shownNotes=new Set();
 function renderHist(){
   const nq=norm(qEl.value);
   const view=archive.filter(r=>!nq||r.items.some(x=>norm(x.name).includes(nq)));
@@ -501,20 +506,22 @@ function renderHist(){
     el.querySelector('.cnt').textContent=r.items.length;
     const rl=el.querySelector('.rl');
     const allP=r.items.length>0&&r.items.every(x=>x.price>0),fm=t=>t.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-    let off=0,pw=0;
+    let off=0,pw=0,qc=0,kgm=0,dw=0;
     if(allP){
       const cf=getComputedStyle(document.body).fontFamily,mw=(t,px)=>{mcv.font='700 '+px+'px '+cf;return mcv.measureText(t).width};
       off=Math.max(0,(48-mw(String(r.items.length),18.5))/2);
       pw=Math.ceil(Math.max(...r.items.map(x=>mw(fm(x.price),17))))+1;
+      qc=Math.ceil(Math.max(...r.items.map(x=>mw(String(x.qty),17))));dw=mw('0',17);
+      if(r.items.some(x=>x.kg))kgm=Math.max(0,Math.ceil(mw('kg',14))+3-8);
     }
-    r.items.forEach(x=>{
-      const d=document.createElement('div');d.className='ri';
+    r.items.forEach((x,xi)=>{
+      const d=document.createElement('div');d.className='ri';const nk=r.id+':'+xi;if(x.note&&shownNotes.has(nk))d.classList.add('sh');
       const l=document.createElement('span');l.textContent=x.name;
       if(x.note){const n=document.createElement('em');n.textContent=x.note;l.append(n)}
-      const q=document.createElement('span');q.className='q';const qb=document.createElement('b');qb.textContent=allP?fm(x.price):x.qty;if(x.kg&&!allP){const k=document.createElement('small');k.textContent='kg';qb.append(k)}if(allP){q.style.width=(off+pw)+'px';q.style.minWidth='0';qb.style.margin='0 auto 0 '+off+'px'}q.append(qb);
+      const q=document.createElement('span');q.className='q';const qb=document.createElement('b');qb.textContent=allP?fm(x.price):x.qty;if(x.kg&&!allP){const k=document.createElement('small');k.textContent='kg';qb.append(k)}if(allP){q.style.width=(off+pw)+'px';q.style.marginLeft='-3px';q.style.minWidth='0';qb.style.margin='0 auto 0 '+off+'px'}q.append(qb);
       const rw=document.createElement('div');rw.className='rw';
       const rbg=document.createElement('div');rbg.className='rbg';rbg.textContent='إلى القائمة';
-      if(allP){const cn=document.createElement('span');cn.className='pr';cn.textContent=x.qty;if(x.kg){const k=document.createElement('small');k.textContent='kg';cn.append(k)}cn.style.marginLeft='16px';d.append(l,cn,q)}else d.append(l,q);rw.append(rbg,d);rl.appendChild(rw);
+      if(allP){const cn=document.createElement('span');cn.className='pr';const pb=document.createElement('span');pb.className='pb';pb.textContent=x.qty;if(x.kg){const k=document.createElement('small');k.textContent='kg';pb.append(k)}cn.append(pb);cn.style.marginRight=kgm+'px';cn.style.marginLeft='19px';cn.style.width=qc+'px';cn.style.textAlign='left';d.append(l,cn,q)}else d.append(l,q);rw.append(rbg,d);rl.appendChild(rw);
       const addX=()=>{
         const nt=x.note||'';
         if(items.some(i=>!i.done&&i.name===x.name&&i.qty===x.qty&&(i.note||'')===nt&&!!i.kg===!!x.kg&&(i.cat||'')===(x.cat||''))){toast('موجود في القائمة');return}
@@ -522,14 +529,15 @@ function renderHist(){
         if(x.cat)o.cat=x.cat;if(x.kg)o.kg=true;if(x.price)o.price=x.price;
         items.push(o);save();toast('أُضيف إلى القائمة');
       };
-      let rsx=0,rsy=0,rdx=0,ract=false,rhz=null,rid=null;
-      d.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;rsx=e.clientX;rsy=e.clientY;rdx=0;ract=true;rhz=null;rid=e.pointerId});
+      let rsx=0,rsy=0,rdx=0,ract=false,rhz=null,rid=null,rmv=false;
+      d.addEventListener('click',()=>{if(rmv){rmv=false;return}if(!x.note)return;if(shownNotes.has(nk)){shownNotes.delete(nk);d.classList.remove('sh')}else{shownNotes.add(nk);d.classList.add('sh')}});
+      d.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;rsx=e.clientX;rsy=e.clientY;rdx=0;ract=true;rhz=null;rmv=false;rid=e.pointerId});
       d.addEventListener('pointermove',e=>{
         if(!ract||e.pointerId!==rid)return;
         const mx=e.clientX-rsx,my=e.clientY-rsy;
         if(rhz===null){
           if(Math.abs(mx)<8&&Math.abs(my)<8)return;
-          rhz=Math.abs(mx)>Math.abs(my);
+          rhz=Math.abs(mx)>Math.abs(my);rmv=true;
           if(!rhz){ract=false;return}
           try{d.setPointerCapture(rid)}catch(_){}
         }
@@ -547,7 +555,16 @@ function renderHist(){
       d.addEventListener('pointercancel',rend);
     });
     const tt=r.items.reduce((a,x)=>a+(x.price?x.price*x.qty:0),0);
-    if(allP){const t=document.createElement('div');t.className='rt';const a=document.createElement('span');a.textContent='المجموع';const b=document.createElement('span');b.textContent=fm(tt);b.style.minWidth='0';b.style.marginLeft=off+'px';t.append(a,b);rl.appendChild(t)}
+    if(allP){const t=document.createElement('div');t.className='rt';const a=document.createElement('span');a.textContent='المجموع';const b=document.createElement('span');b.textContent=fm(tt);b.style.minWidth='0';b.style.marginLeft=(off-3)+'px';t.append(a,b);rl.appendChild(t)}
+    if(allP){
+      const cnt=el.querySelector('.cnt');
+      if(r.id===openId){
+        const qx=off+pw+31;
+        const mk=(t,css)=>{const s=document.createElement('span');s.textContent=t;s.style.cssText=css;return s};
+        cnt.textContent='';cnt.classList.add('hl');cnt.style.width=(qx+Math.max(qc,30))+'px';
+        cnt.append(mk('السعر','left:'+(off+pw/2-3)+'px;transform:translateX(-50%)'),mk('العدد','left:'+(qx+dw/2-3)+'px;transform:translateX(-50%)'));
+      }else cnt.textContent=fm(tt);
+    }
     el.addEventListener('click',e=>{if(e.target.closest('.rl'))return;openId=openId===r.id?null:r.id;render()});
     sw.append(bg,el);list.appendChild(sw);
     attachSwipe(el,bg,r);
