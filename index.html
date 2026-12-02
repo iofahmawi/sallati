@@ -156,14 +156,15 @@ input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-
 button.cancel{font:inherit;font-weight:600;color:var(--text);background:transparent;border:1.25px solid var(--border);border-radius:10px;cursor:pointer}
 .item.rec.open{display:block;padding:0}
 .item.rec.open .r1{padding:12.5px 14px}
-.rec .name{position:relative;top:1px}
+.rec .name{position:relative;top:1px;left:-1px}
+.cnt:not(.hl){left:1px}
 .cnt.hl{min-width:0;height:20px}
 .cnt.hl span{position:absolute;top:50%;margin-top:-10px;line-height:20px;font-size:15px;font-weight:700;color:var(--muted);white-space:nowrap}
 .cnt{flex:none;min-width:48px;text-align:center;direction:ltr;font-size:18.5px;font-weight:700;color:var(--accent);line-height:1;position:relative;top:1px}
 .rl{display:none;border-top:1px solid var(--border);padding:0 14px;cursor:default}
 .rec.open .rl{display:block}
 .ri{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:15.5px;font-weight:600}
-.ri span:first-child{position:relative;top:-2px;flex:1;min-width:0;overflow-wrap:anywhere;line-height:22px}
+.ri span:first-child{position:relative;top:-2px;left:-1px;flex:1;min-width:0;overflow-wrap:anywhere;line-height:22px}
 .rw{position:relative;overflow:hidden}
 .rw+.rw{border-top:1px solid var(--border)}
 .rw .ri{position:relative;background:var(--card);touch-action:pan-y;-webkit-user-select:none;user-select:none}
@@ -174,7 +175,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .ri .pr .pb{display:block;width:fit-content;margin:0;position:relative}
 .ri .pr small{position:absolute;left:100%;top:1px;margin-left:3px;line-height:22px;font-size:14px;font-weight:inherit}
 .ri .pr{position:relative;top:2px;flex:none;direction:ltr;text-align:left;font-size:17px;font-weight:700;color:var(--muted);line-height:22px;white-space:nowrap}
-.ri em{position:relative;top:2px;display:none;line-height:1.35;margin-top:1px;font-style:normal;font-weight:400;font-size:13px;color:var(--muted)}
+.ri em{position:relative;top:2px;left:1px;display:none;line-height:1.35;margin-top:1px;font-style:normal;font-weight:400;font-size:13px;color:var(--muted)}
 .ri.sh em{display:block}
 .ri .q{flex:none;min-width:48px;text-align:center;line-height:22px;color:var(--accent);font-weight:700}
 .ri .q b{display:block;width:fit-content;margin:0 auto;position:relative;top:0;direction:ltr;font-size:17px;line-height:22px}
