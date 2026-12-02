@@ -734,7 +734,7 @@ const syncEnd=()=>{dTxt(eFrom,'eFromT');dTxt(eEnd,'eEndT');eEnd.min=eFrom.value|
 const eOffer=$('eOffer'),setOffer=v=>{eOffer.setAttribute('aria-checked',v?'true':'false');$('eEndW').hidden=!v};
 eOffer.onclick=()=>{const on=eOffer.getAttribute('aria-checked')!=='true';if(!on){eEnd.value='';eFrom.value='';syncEnd()}setOffer(on);fitModals()};
 const eQL=$('eQL');let isKg=false;
-const setKg=v=>{isKg=!!v;eQL.textContent=isKg?'الوزن':'العدد'};
+const setKg=v=>{isKg=!!v;eQL.textContent=isKg?'الوزن':'العدد';const pl=document.querySelector('label[for="ePrice"]');if(pl)pl.textContent=isKg?'سعر الكيلو':'السعر'};
 eQL.onclick=()=>setKg(!isKg);
 const modal=$('modal'),eName=$('eName'),eQty=$('eQty'),eNote=$('eNote'),dmodal=$('dmodal'),ePrice=$('ePrice');
 function openM(it){
@@ -955,9 +955,54 @@ async function shareCart(){
   });
   return new Promise(res=>cv.toBlob(res,'image/png'));
   };
-  const PER=14,base='sallati '+ymd(new Date()).split('-').reverse().join('-'),n=Math.ceil(its.length/PER),files=[];
+  const drawB=async(chunk,last)=>{
+    const hasP=its.every(x=>x.price>0),F2=t=>t.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    const x0=P,y0=P,cw=W-2*P,lx=x0+IN,rx=x0+cw-IN,tt=its.reduce((a,x)=>a+(x.price?x.price*x.qty:0),0);
+    setF(mc,700,17);
+    const mw=t=>mc.measureText(t).width;
+    const pw=hasP?Math.ceil(Math.max(mw(F2(tt)),...its.map(x=>mw(F2(x.price))))):0;
+    const qx=hasP?lx+pw+28:lx,qc=Math.ceil(Math.max(...its.map(x=>mw(String(x.qty))))),dw=mw('0');
+    setF(mc,700,14);const kgw=its.some(x=>x.kg)?Math.ceil(mc.measureText('kg').width)+3:0;
+    const nW=rx-(qx+qc+kgw+12);
+    const rows=chunk.map(it=>{setF(mc,600,15.5);const nl=wrap(mc,it.name,nW);return{it,nl,h:18+nl.length*22}});
+    const headH=46,totH=hasP&&last?40:0,rowsH=rows.reduce((a,r)=>a+r.h,0),cardH=headH+1+rowsH+(totH?1+totH:0),H=P+cardH+P;
+    const S=Math.min(5,Math.sqrt(12e6/(W*H)));
+    const cv=document.createElement('canvas');cv.width=Math.round(W*S);cv.height=Math.ceil(H*S);
+    const c=cv.getContext('2d');c.scale(cv.width/W,cv.height/H);
+    c.fillStyle=cBg;c.fillRect(0,0,W,H);
+    const rr=(x,y,w,h,rad)=>{c.beginPath();c.moveTo(x+rad,y);c.arcTo(x+w,y,x+w,y+h,rad);c.arcTo(x+w,y+h,x,y+h,rad);c.arcTo(x,y+h,x,y,rad);c.arcTo(x,y,x+w,y,rad);c.closePath()};
+    rr(x0+.5,y0+.5,cw-1,cardH-1,14);c.fillStyle=cCard;c.fill();c.lineWidth=1;c.strokeStyle=cBd;c.stroke();
+    c.textBaseline='middle';
+    c.direction='rtl';c.textAlign='right';setF(c,700,16.5);c.fillStyle=cText;
+    c.fillText(fmtRec({date:ymd(new Date())}),rx,y0+headH/2+1);
+    c.textAlign='center';setF(c,700,15);c.fillStyle=cMuted;
+    if(hasP)c.fillText('السعر',lx+pw/2,y0+headH/2+1);
+    c.fillText('العدد',qx+dw/2,y0+headH/2+1);
+    c.fillStyle=cBd;c.fillRect(x0+1,y0+headH,cw-2,1);
+    let y=y0+headH+1;
+    rows.forEach(rw=>{
+      const cy=y+9+11;
+      c.direction='rtl';c.textAlign='right';setF(c,600,15.5);c.fillStyle=cText;
+      rw.nl.forEach((l,k)=>c.fillText(l,rx,y+9+k*22+11));
+      c.direction='ltr';c.textAlign='left';setF(c,700,17);
+      if(hasP){c.fillStyle=cAcc;c.fillText(F2(rw.it.price),lx,cy)}
+      c.fillStyle=cMuted;const qs=String(rw.it.qty);c.fillText(qs,qx,cy);
+      if(rw.it.kg){const w=c.measureText(qs).width;setF(c,700,14);c.fillText('kg',qx+w+3,cy+1)}
+      y+=rw.h;
+    });
+    if(totH){
+      c.fillStyle=cBd;c.fillRect(lx,y,cw-2*IN,1);
+      const cy=y+1+totH/2;
+      c.direction='rtl';c.textAlign='right';setF(c,700,15.5);c.fillStyle=cText;c.fillText('المجموع',rx,cy);
+      c.direction='ltr';c.textAlign='left';setF(c,700,17);
+      c.fillStyle=cAcc;c.fillText(F2(tt),lx,cy);
+      c.fillStyle=cMuted;c.fillText(String(its.length),qx,cy);
+    }
+    return new Promise(res=>cv.toBlob(res,'image/png'));
+  };
+  const PER=B?17:14,base='sallati '+ymd(new Date()).split('-').reverse().join('-'),n=Math.ceil(its.length/PER),files=[];
   for(let k=0;k<n;k++){
-    const blob=await draw(its.slice(k*PER,(k+1)*PER));
+    const blob=B?await drawB(its.slice(k*PER,(k+1)*PER),k===n-1):await draw(its.slice(k*PER,(k+1)*PER));
     if(!blob){toast('تعذر إنشاء الصورة');return}
     files.push({blob,fname:base+(n>1?' ('+(k+1)+')':'')+'.png'});
   }
