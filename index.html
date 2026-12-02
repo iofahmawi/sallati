@@ -166,6 +166,11 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .rw+.rw{border-top:1px solid var(--border)}
 .rw .ri{position:relative;background:var(--card);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .rbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;color:#fff;font-size:15.5px;font-weight:700;background:#16a34a;visibility:hidden}
+.rt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:15.5px;font-weight:700}
+.rt span:first-child{line-height:22px;position:relative;top:-2.5px}
+.rt span:last-child{flex:none;min-width:48px;text-align:center;direction:ltr;color:var(--accent);font-size:17px;line-height:22px;position:relative;top:-1px}
+.ri .pr small{font-size:14px;margin-left:3px;font-weight:inherit}
+.ri .pr{flex:none;direction:ltr;text-align:left;font-size:17px;font-weight:700;color:var(--muted);line-height:22px;white-space:nowrap}
 .ri em{display:block;line-height:1.35;margin-top:1px;font-style:normal;font-weight:400;font-size:13px;color:var(--muted)}
 .ri .q{flex:none;min-width:48px;text-align:center;line-height:22px;color:var(--accent);font-weight:700}
 .ri .q b{display:block;width:fit-content;margin:0 auto;position:relative;top:0;direction:ltr;font-size:17px;line-height:22px}
@@ -478,6 +483,7 @@ function render(){
 }
 const fmtRec=r=>{const m=String(r.date).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';return m[1]+'/'+m[2]+'/'+m[3]};
 const countRec=n=>n<=2?n+' سجل':n<=10?n+' سجلات':n+' سجلاً';
+const mcv=document.createElement('canvas').getContext('2d');
 function renderHist(){
   const nq=norm(qEl.value);
   const view=archive.filter(r=>!nq||r.items.some(x=>norm(x.name).includes(nq)));
@@ -494,14 +500,21 @@ function renderHist(){
     el.querySelector('.name').textContent=fmtRec(r);
     el.querySelector('.cnt').textContent=r.items.length;
     const rl=el.querySelector('.rl');
+    const allP=r.items.length>0&&r.items.every(x=>x.price>0),fm=t=>t.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+    let off=0,pw=0;
+    if(allP){
+      const cf=getComputedStyle(document.body).fontFamily,mw=(t,px)=>{mcv.font='700 '+px+'px '+cf;return mcv.measureText(t).width};
+      off=Math.max(0,(48-mw(String(r.items.length),18.5))/2);
+      pw=Math.ceil(Math.max(...r.items.map(x=>mw(fm(x.price),17))))+1;
+    }
     r.items.forEach(x=>{
       const d=document.createElement('div');d.className='ri';
       const l=document.createElement('span');l.textContent=x.name;
       if(x.note){const n=document.createElement('em');n.textContent=x.note;l.append(n)}
-      const q=document.createElement('span');q.className='q';const qb=document.createElement('b');qb.textContent=x.qty;if(x.kg){const k=document.createElement('small');k.textContent='kg';qb.append(k)}q.append(qb);
+      const q=document.createElement('span');q.className='q';const qb=document.createElement('b');qb.textContent=allP?fm(x.price):x.qty;if(x.kg&&!allP){const k=document.createElement('small');k.textContent='kg';qb.append(k)}if(allP){q.style.width=(off+pw)+'px';q.style.minWidth='0';qb.style.margin='0 auto 0 '+off+'px'}q.append(qb);
       const rw=document.createElement('div');rw.className='rw';
       const rbg=document.createElement('div');rbg.className='rbg';rbg.textContent='إلى القائمة';
-      d.append(l,q);rw.append(rbg,d);rl.appendChild(rw);
+      if(allP){const cn=document.createElement('span');cn.className='pr';cn.textContent=x.qty;if(x.kg){const k=document.createElement('small');k.textContent='kg';cn.append(k)}cn.style.marginLeft='16px';d.append(l,cn,q)}else d.append(l,q);rw.append(rbg,d);rl.appendChild(rw);
       const addX=()=>{
         const nt=x.note||'';
         if(items.some(i=>!i.done&&i.name===x.name&&i.qty===x.qty&&(i.note||'')===nt&&!!i.kg===!!x.kg&&(i.cat||'')===(x.cat||''))){toast('موجود في القائمة');return}
@@ -533,6 +546,8 @@ function renderHist(){
       d.addEventListener('pointerup',rend);
       d.addEventListener('pointercancel',rend);
     });
+    const tt=r.items.reduce((a,x)=>a+(x.price?x.price*x.qty:0),0);
+    if(allP){const t=document.createElement('div');t.className='rt';const a=document.createElement('span');a.textContent='المجموع';const b=document.createElement('span');b.textContent=fm(tt);b.style.minWidth='0';b.style.marginLeft=off+'px';t.append(a,b);rl.appendChild(t)}
     el.addEventListener('click',e=>{if(e.target.closest('.rl'))return;openId=openId===r.id?null:r.id;render()});
     sw.append(bg,el);list.appendChild(sw);
     attachSwipe(el,bg,r);
