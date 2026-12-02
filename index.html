@@ -735,24 +735,24 @@ const eOffer=$('eOffer'),setOffer=v=>{eOffer.setAttribute('aria-checked',v?'true
 eOffer.onclick=()=>{const on=eOffer.getAttribute('aria-checked')!=='true';if(!on){eEnd.value='';eFrom.value='';syncEnd()}setOffer(on);fitModals()};
 const eQL=$('eQL');let isKg=false;
 const ePL=$('ePL');let isGrp=false;
-const setPL=()=>{ePL.textContent=isKg?'سعر الكيلو':isGrp?'سعر المجموعة':'سعر الوحدة';ePL.style.cursor=isKg?'':'pointer';ePL.style.webkitUserSelect=ePL.style.userSelect='none';ePL.style.textDecoration=isKg?'none':'underline dotted';ePL.style.textUnderlineOffset='4px'};
+const setPL=()=>{ePL.textContent=isKg?'سعر الكيلو':isGrp?'سعر المجموعة':'سعر الوحدة';ePL.style.cursor=isKg?'':'pointer';ePL.style.webkitUserSelect=ePL.style.userSelect='none';ePL.style.textDecoration='none'};
 const setKg=v=>{isKg=!!v;if(isKg)isGrp=false;eQL.textContent=isKg?'الوزن':'العدد';setPL()};
 ePL.onclick=e=>{e.preventDefault();if(isKg)return;const v=parsePrice(ePrice.value),q=parseQ(eQty.value);isGrp=!isGrp;if(v)ePrice.value=String(Math.round((isGrp?v*q:v/q)*10000)/10000);setPL()};
 eQL.onclick=()=>setKg(!isKg);
 const modal=$('modal'),eName=$('eName'),eQty=$('eQty'),eNote=$('eNote'),dmodal=$('dmodal'),ePrice=$('ePrice');
 function openM(it){
   editing=it||null;$('eTitle').textContent=it?'تعديل البند':'إضافة بند';
-  eName.value=it?it.name:$('name').value.trim();eQty.value=it?it.qty:1;ePrice.value=it&&it.price?it.price:'';eNote.value=it?it.note||'':'';eCat.value=it?it.cat||'':curCat;fillChips();setOffer(!!(it&&it.offer));eEnd.value=it&&it.end||'';eFrom.value=it&&it.start||'';syncEnd();isGrp=false;setKg(!!(it&&it.kg));
+  eName.value=it?it.name:$('name').value.trim();eQty.value=it?it.qty:1;isGrp=!!(it&&it.grp&&!it.kg&&it.price);ePrice.value=it&&it.price?(isGrp?Math.round(it.price*it.qty*10000)/10000:it.price):'';eNote.value=it?it.note||'':'';eCat.value=it?it.cat||'':curCat;fillChips();setOffer(!!(it&&it.offer));eEnd.value=it&&it.end||'';eFrom.value=it&&it.start||'';syncEnd();setKg(!!(it&&it.kg));
   modal.hidden=false;
 }
 function closeM(){modal.hidden=true;editing=null}
 $('eSave').onclick=()=>{
   const n=eName.value.trim().slice(0,60);if(!n)return;
-  const q=parseQ(eQty.value),pr0=parsePrice(ePrice.value),pr=isGrp&&!isKg&&pr0?Math.round(pr0/q*10000)/10000:pr0;
+  const q=parseQ(eQty.value),pr0=parsePrice(ePrice.value),pr=isGrp&&!isKg&&pr0?pr0/q:pr0;
   const note=eNote.value.trim().slice(0,120);
   const c=eCat.value.trim().slice(0,30),of=eOffer.getAttribute('aria-checked')==='true';
-  if(editing){Object.assign(editing,{name:n,qty:q,note});if(pr)editing.price=pr;else delete editing.price;if(c)editing.cat=c;else delete editing.cat;if(of)editing.offer=true;else delete editing.offer;if(of&&eEnd.value)editing.end=eEnd.value;else delete editing.end;if(of&&eFrom.value)editing.start=eFrom.value;else delete editing.start;if(isKg)editing.kg=true;else delete editing.kg}
-  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(pr)o.price=pr;if(of)o.offer=true;if(of&&eEnd.value)o.end=eEnd.value;if(of&&eFrom.value)o.start=eFrom.value;if(isKg)o.kg=true;items.push(o);setTab('cart');$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/pageSize())}
+  if(editing){Object.assign(editing,{name:n,qty:q,note});if(pr)editing.price=pr;else delete editing.price;if(pr&&isGrp&&!isKg)editing.grp=true;else delete editing.grp;if(c)editing.cat=c;else delete editing.cat;if(of)editing.offer=true;else delete editing.offer;if(of&&eEnd.value)editing.end=eEnd.value;else delete editing.end;if(of&&eFrom.value)editing.start=eFrom.value;else delete editing.start;if(isKg)editing.kg=true;else delete editing.kg}
+  else{const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6),name:n,qty:q,note,done:false};if(c)o.cat=c;if(pr)o.price=pr;if(pr&&isGrp&&!isKg)o.grp=true;if(of)o.offer=true;if(of&&eEnd.value)o.end=eEnd.value;if(of&&eFrom.value)o.start=eFrom.value;if(isKg)o.kg=true;items.push(o);setTab('cart');$('name').value='';if(!curCat&&!qEl.value.trim())page=Math.floor((items.filter(i=>!i.done).length-1)/pageSize())}
   save();closeM();render();
 };
 function parseQ(v){
@@ -850,7 +850,7 @@ fileEl.onchange=()=>{
         const note=typeof x.note==='string'?x.note.trim().slice(0,120):'';
         const cat=typeof x.cat==='string'?x.cat.trim().slice(0,30):'';
         const o={id:Date.now()+'-'+Math.random().toString(36).slice(2,6)+fresh.length,name,qty,note,done:x.done===true};
-        if(cat)o.cat=cat;if(typeof x.price==='number'&&x.price>0&&isFinite(x.price))o.price=Math.round(x.price*10000)/10000;if(x.offer===true)o.offer=true;if(x.offer===true&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.end))o.end=x.end;if(x.offer===true&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(x.kg===true)o.kg=true;fresh.push(o);
+        if(cat)o.cat=cat;if(typeof x.price==='number'&&x.price>0&&isFinite(x.price))o.price=x.grp===true&&x.kg!==true?x.price:Math.round(x.price*10000)/10000;if(x.offer===true)o.offer=true;if(x.offer===true&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.end))o.end=x.end;if(x.offer===true&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(x.kg===true)o.kg=true;if(x.grp===true&&x.kg!==true&&o.price)o.grp=true;fresh.push(o);
       });
       if(!fresh.length&&!(arch&&arch.length))throw 0;
       pendingArch=arch||[];$('iArch').textContent=arch&&arch.length?' وسيُستبدل السجل أيضاً بسجل الملف.':archive.length?' وسيُحذف السجل الحالي لأن الملف لا يحتوي سجلاً.':'';
