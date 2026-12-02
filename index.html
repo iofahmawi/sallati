@@ -169,6 +169,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .rw+.rw{border-top:1px solid var(--border)}
 .rw .ri{position:relative;background:var(--card);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .rbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;color:#fff;font-size:15.5px;font-weight:700;background:#16a34a;visibility:hidden}
+.rbg.rbd{background:var(--danger);justify-content:flex-start}
 .rt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:15.5px;font-weight:700}
 .rt span:first-child{line-height:22px;position:relative;top:-2.5px}
 .rt span:last-child{flex:none;min-width:48px;text-align:center;direction:ltr;color:var(--accent);font-size:17px;line-height:22px;position:relative;top:-1px}
@@ -269,7 +270,7 @@ try{const a=localStorage.getItem(AKEY);if(a==='green'||a==='purple')document.doc
 let items=[],openId=null,swiped=false,editing=null,deleting=null,dragActive=false,tab='cart',maxCh=0,page=0,pgKey='',pageCount=1;
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}};
-const HKEY='sallati-archive';let archive=[],delRec=null;
+const HKEY='sallati-archive';let archive=[],delRec=null,delRow=null;
 try{const v=JSON.parse(localStorage.getItem(HKEY)||'[]');if(Array.isArray(v))archive=v.filter(r=>r&&Array.isArray(r.items))}catch(e){archive=[]}
 const saveArch=()=>{try{localStorage.setItem(HKEY,JSON.stringify(archive))}catch(e){}};
 function setTab(t){
@@ -521,8 +522,8 @@ function renderHist(){
       if(x.note){const n=document.createElement('em');n.textContent=x.note;l.append(n)}
       const q=document.createElement('span');q.className='q';const qb=document.createElement('b');qb.textContent=allP?fm(x.price):x.qty;if(x.kg&&!allP){const k=document.createElement('small');k.textContent='kg';qb.append(k)}if(allP){q.style.width=(off+pw)+'px';q.style.marginLeft='-3px';q.style.minWidth='0';qb.style.margin='0 auto 0 '+off+'px'}q.append(qb);
       const rw=document.createElement('div');rw.className='rw';
-      const rbg=document.createElement('div');rbg.className='rbg';rbg.textContent='إلى القائمة';
-      if(allP){const cn=document.createElement('span');cn.className='pr';const pb=document.createElement('span');pb.className='pb';pb.textContent=x.qty;if(x.kg){const k=document.createElement('small');k.textContent='kg';pb.append(k)}cn.append(pb);cn.style.marginRight=kgm+'px';cn.style.marginLeft='19px';cn.style.width=qc+'px';cn.style.textAlign='left';d.append(l,cn,q)}else d.append(l,q);rw.append(rbg,d);rl.appendChild(rw);
+      const rbg=document.createElement('div');rbg.className='rbg';rbg.textContent='إلى القائمة';const rbd=document.createElement('div');rbd.className='rbg rbd';rbd.textContent='حذف';
+      if(allP){const cn=document.createElement('span');cn.className='pr';const pb=document.createElement('span');pb.className='pb';pb.textContent=x.qty;if(x.kg){const k=document.createElement('small');k.textContent='kg';pb.append(k)}cn.append(pb);cn.style.marginRight=kgm+'px';cn.style.marginLeft='19px';cn.style.width=qc+'px';cn.style.textAlign='left';d.append(l,cn,q)}else d.append(l,q);rw.append(rbg,rbd,d);rl.appendChild(rw);
       const addX=()=>{
         const nt=x.note||'';
         if(items.some(i=>!i.done&&i.name===x.name&&i.qty===x.qty&&(i.note||'')===nt&&!!i.kg===!!x.kg&&(i.cat||'')===(x.cat||''))){toast('موجود في القائمة');return}
@@ -542,15 +543,15 @@ function renderHist(){
           if(!rhz){ract=false;return}
           try{d.setPointerCapture(rid)}catch(_){}
         }
-        rdx=Math.max(0,Math.min(140,mx));
+        rdx=Math.max(-140,Math.min(140,mx));
         d.style.transition='none';d.style.transform='translateX('+rdx+'px)';
-        rbg.style.visibility=rdx>0?'visible':'hidden';
+        rbg.style.visibility=rdx>0?'visible':'hidden';rbd.style.visibility=rdx<0?'visible':'hidden';
       });
       const rend=()=>{
         if(!ract)return;ract=false;
         d.style.transition='transform .2s';d.style.transform='';
-        setTimeout(()=>{rbg.style.visibility='hidden'},200);
-        if(rhz&&rdx>=80){if(navigator.vibrate)navigator.vibrate(15);addX()}
+        setTimeout(()=>{rbg.style.visibility='hidden';rbd.style.visibility='hidden'},200);
+        if(rhz&&rdx>=80){if(navigator.vibrate)navigator.vibrate(15);addX()}else if(rhz&&rdx<=-80){if(navigator.vibrate)navigator.vibrate(15);askDelRow(r,x)}
       };
       d.addEventListener('pointerup',rend);
       d.addEventListener('pointercancel',rend);
@@ -765,11 +766,13 @@ const stepQ=d=>{
 $('qMinus').onclick=()=>stepQ(-1);$('qPlus').onclick=()=>stepQ(1);
 $('eCancel').onclick=closeM;
 modal.addEventListener('click',e=>{if(e.target===modal)closeM()});
-function askDelete(it){deleting=it;delRec=null;$('dTitle').textContent='حذف البند';$('dPre').textContent='هل تريد حذف';$('dName').textContent=it.name;dmodal.hidden=false}
-function askDelRec(r){deleting=null;delRec=r;$('dTitle').textContent='حذف السجل';$('dPre').textContent='هل تريد حذف سجل';$('dName').textContent=fmtRec(r);dmodal.hidden=false}
-function closeDel(){dmodal.hidden=true;deleting=null;delRec=null}
+function askDelRow(r,x){deleting=null;delRec=null;delRow={r,x};$('dTitle').textContent='حذف البند';$('dPre').textContent='هل تريد حذف';$('dName').textContent=x.name;dmodal.hidden=false}
+function askDelete(it){deleting=it;delRec=null;delRow=null;$('dTitle').textContent='حذف البند';$('dPre').textContent='هل تريد حذف';$('dName').textContent=it.name;dmodal.hidden=false}
+function askDelRec(r){deleting=null;delRow=null;delRec=r;$('dTitle').textContent='حذف السجل';$('dPre').textContent='هل تريد حذف سجل';$('dName').textContent=fmtRec(r);dmodal.hidden=false}
+function closeDel(){dmodal.hidden=true;deleting=null;delRec=null;delRow=null}
 $('dConfirm').onclick=()=>{
   if(deleting){items=items.filter(x=>x!==deleting);if(openId===deleting.id)openId=null;save()}
+  else if(delRow){const{r,x}=delRow;r.items=r.items.filter(i=>i!==x);if(!r.items.length){archive=archive.filter(a=>a!==r);if(openId===r.id)openId=null}saveArch()}
   else if(delRec){archive=archive.filter(x=>x!==delRec);if(openId===delRec.id)openId=null;saveArch()}
   closeDel();render();
 };
