@@ -496,6 +496,7 @@ const countRec=n=>n<=2?n+' سجل':n<=10?n+' سجلات':n+' سجلاً';
 const mcv=document.createElement('canvas').getContext('2d');
 const shownNotes=new Set();
 function renderHist(){
+  pager.hidden=true;document.body.classList.remove('paged');
   const nq=norm(qEl.value);
   const view=archive.filter(r=>!nq||r.items.some(x=>norm(x.name).includes(nq)));
   const pgk=nq+'|H';if(pgk!==pgKey){pgKey=pgk;page=0;maxCh=0}
@@ -503,7 +504,7 @@ function renderHist(){
   if(page>pages-1)page=pages-1;pageCount=pages;
   if(!view.length){document.body.classList.remove('paged');lockCheck();list.style.minHeight='';list.innerHTML='<div class="empty">'+(nq?'لا توجد نتائج':'السجل فارغ')+'</div>';return}
   view.forEach((r,i)=>{
-    const sw=document.createElement('div');sw.className='sw'+(Math.floor(i/ps)!==page?' pg':'');sw._it=r;
+    const sw=document.createElement('div');sw.className='sw';sw._it=r;
     const bg=document.createElement('div');bg.className='bg';
     const el=document.createElement('div');
     el.className='item rec'+(r.id===openId?' open':'');
@@ -575,7 +576,7 @@ function renderHist(){
     sw.append(bg,el);list.appendChild(sw);
     attachSwipe(el,bg,r);
   });
-  finishPaged(pages,ps);
+  pager.hidden=true;document.body.classList.remove('paged');list.style.minHeight='';lockCheck();
 }
 function finishPaged(pages,ps){
   pager.hidden=false;pager.innerHTML='';
