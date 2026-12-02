@@ -569,8 +569,8 @@ function renderHist(){
         const qx=off+pw+31;
         const mk=(t,css)=>{const s=document.createElement('span');s.textContent=t;s.style.cssText=css;return s};
         cnt.textContent='';cnt.classList.add('hl');cnt.style.width=(qx+Math.max(qc,30))+'px';
-        cnt.append(mk('السعر','left:'+(off+pw/2-3)+'px;transform:translateX(-50%)'),mk('العدد','left:'+(qx+dw/2-3)+'px;transform:translateX(-50%)'));
-      }else cnt.textContent=fm(tt);
+        cnt.append(mk('السعر','left:'+(off+pw/2-4)+'px;transform:translateX(-50%)'),mk('العدد','left:'+(qx+dw/2-3)+'px;transform:translateX(-50%)'));
+      }else{cnt.textContent=fm(tt);cnt.style.left='3px'}
     }
     el.addEventListener('click',e=>{if(e.target.closest('.rl'))return;openId=openId===r.id?null:r.id;render()});
     sw.append(bg,el);list.appendChild(sw);
