@@ -166,7 +166,8 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .ri{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;font-size:15.5px;font-weight:600}
 .ri span:first-child{position:relative;top:-2px;left:-1px;flex:1;min-width:0;overflow-wrap:anywhere;line-height:22px}
 .rw{position:relative;overflow:hidden}
-.rw+.rw{border-top:1px solid var(--border)}
+.rw+.rw{border-top:1px solid var(--card)}
+.rw+.rw:last-child{border-top-color:var(--border)}
 .rw .ri{position:relative;background:var(--card);touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .rbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;color:#fff;font-size:15.5px;font-weight:700;background:#16a34a;visibility:hidden}
 .rbg.rbd{background:var(--danger);justify-content:flex-start}
