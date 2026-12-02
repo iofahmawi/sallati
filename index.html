@@ -213,7 +213,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
     <h2 id="eTitle">إضافة بند</h2>
     <input id="eName" maxlength="60" autocomplete="off">
     <div class="warn"><span id="eQL" style="cursor:pointer;-webkit-user-select:none;user-select:none">العدد</span><div class="stp"><button type="button" id="qMinus" aria-label="إنقاص">−</button><input id="eQty" type="text" inputmode="decimal" autocomplete="off"><button type="button" id="qPlus" aria-label="زيادة">+</button></div></div>
-    <div class="warn"><label for="ePrice">السعر</label><div class="stp" style="width:126px;justify-content:center"><input id="ePrice" type="text" inputmode="decimal" autocomplete="off" style="width:100px;direction:ltr"></div></div>
+    <div class="warn"><label for="ePrice" id="ePL">سعر الوحدة</label><div class="stp" style="width:126px;justify-content:center"><input id="ePrice" type="text" inputmode="decimal" autocomplete="off" style="width:100px;direction:ltr"></div></div>
     <div class="warn"><span>عرض</span><button type="button" class="tgl" id="eOffer" role="switch" aria-checked="false" aria-label="عرض"></button></div>
     <div class="warn dtm" id="eEndW" hidden><div class="dfld"><span>من</span><span class="tv" id="eFromT"></span><input id="eFrom" type="date" aria-label="من"></div><div class="dfld"><span>إلى</span><span class="tv" id="eEndT"></span><input id="eEnd" type="date" aria-label="إلى"></div></div>
     <input id="eNote" placeholder="ملاحظة (اختياري)" maxlength="120" autocomplete="off">
@@ -734,18 +734,21 @@ const syncEnd=()=>{dTxt(eFrom,'eFromT');dTxt(eEnd,'eEndT');eEnd.min=eFrom.value|
 const eOffer=$('eOffer'),setOffer=v=>{eOffer.setAttribute('aria-checked',v?'true':'false');$('eEndW').hidden=!v};
 eOffer.onclick=()=>{const on=eOffer.getAttribute('aria-checked')!=='true';if(!on){eEnd.value='';eFrom.value='';syncEnd()}setOffer(on);fitModals()};
 const eQL=$('eQL');let isKg=false;
-const setKg=v=>{isKg=!!v;eQL.textContent=isKg?'الوزن':'العدد';const pl=document.querySelector('label[for="ePrice"]');if(pl)pl.textContent=isKg?'سعر الكيلو':'السعر'};
+const ePL=$('ePL');let isGrp=false;
+const setPL=()=>{ePL.textContent=isKg?'سعر الكيلو':isGrp?'سعر المجموعة':'سعر الوحدة';ePL.style.cursor=isKg?'':'pointer';ePL.style.webkitUserSelect=ePL.style.userSelect='none';ePL.style.textDecoration=isKg?'none':'underline dotted';ePL.style.textUnderlineOffset='4px'};
+const setKg=v=>{isKg=!!v;if(isKg)isGrp=false;eQL.textContent=isKg?'الوزن':'العدد';setPL()};
+ePL.onclick=e=>{e.preventDefault();if(isKg)return;const v=parsePrice(ePrice.value),q=parseQ(eQty.value);isGrp=!isGrp;if(v)ePrice.value=String(Math.round((isGrp?v*q:v/q)*10000)/10000);setPL()};
 eQL.onclick=()=>setKg(!isKg);
 const modal=$('modal'),eName=$('eName'),eQty=$('eQty'),eNote=$('eNote'),dmodal=$('dmodal'),ePrice=$('ePrice');
 function openM(it){
   editing=it||null;$('eTitle').textContent=it?'تعديل البند':'إضافة بند';
-  eName.value=it?it.name:$('name').value.trim();eQty.value=it?it.qty:1;ePrice.value=it&&it.price?it.price:'';eNote.value=it?it.note||'':'';eCat.value=it?it.cat||'':curCat;fillChips();setOffer(!!(it&&it.offer));eEnd.value=it&&it.end||'';eFrom.value=it&&it.start||'';syncEnd();setKg(!!(it&&it.kg));
+  eName.value=it?it.name:$('name').value.trim();eQty.value=it?it.qty:1;ePrice.value=it&&it.price?it.price:'';eNote.value=it?it.note||'':'';eCat.value=it?it.cat||'':curCat;fillChips();setOffer(!!(it&&it.offer));eEnd.value=it&&it.end||'';eFrom.value=it&&it.start||'';syncEnd();isGrp=false;setKg(!!(it&&it.kg));
   modal.hidden=false;
 }
 function closeM(){modal.hidden=true;editing=null}
 $('eSave').onclick=()=>{
   const n=eName.value.trim().slice(0,60);if(!n)return;
-  const q=parseQ(eQty.value),pr=parsePrice(ePrice.value);
+  const q=parseQ(eQty.value),pr0=parsePrice(ePrice.value),pr=isGrp&&!isKg&&pr0?Math.round(pr0/q*10000)/10000:pr0;
   const note=eNote.value.trim().slice(0,120);
   const c=eCat.value.trim().slice(0,30),of=eOffer.getAttribute('aria-checked')==='true';
   if(editing){Object.assign(editing,{name:n,qty:q,note});if(pr)editing.price=pr;else delete editing.price;if(c)editing.cat=c;else delete editing.cat;if(of)editing.offer=true;else delete editing.offer;if(of&&eEnd.value)editing.end=eEnd.value;else delete editing.end;if(of&&eFrom.value)editing.start=eFrom.value;else delete editing.start;if(isKg)editing.kg=true;else delete editing.kg}
