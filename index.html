@@ -171,8 +171,11 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 .rbg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;color:#fff;font-size:15.5px;font-weight:700;background:#16a34a;visibility:hidden}
 .rbg.rbd{background:var(--danger);justify-content:flex-start}
 .rt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--border);font-size:15.5px;font-weight:700}
+.rt{position:relative}
+.rt .rc{position:absolute;top:50%;margin-top:-11px;line-height:22px;direction:ltr;white-space:nowrap;font-size:17px;font-weight:700;color:var(--muted)}
+.rt .rc small{font-size:14px;margin-left:4px;font-weight:inherit}
 .rt span:first-child{line-height:22px;position:relative;top:-2.5px}
-.rt span:last-child{flex:none;min-width:48px;text-align:center;direction:ltr;color:var(--accent);font-size:17px;line-height:22px;position:relative;top:-1px}
+.rt span:nth-child(2){flex:none;min-width:48px;text-align:center;direction:ltr;color:var(--accent);font-size:17px;line-height:22px;position:relative;top:-1px}
 .ri .pr .pb{display:block;width:fit-content;margin:0;position:relative}
 .ri .pr small{position:absolute;left:100%;top:1px;margin-left:3px;line-height:22px;font-size:14px;font-weight:inherit}
 .ri .pr{position:relative;top:2px;flex:none;direction:ltr;text-align:left;font-size:17px;font-weight:700;color:var(--muted);line-height:22px;white-space:nowrap}
@@ -557,7 +560,7 @@ function renderHist(){
       d.addEventListener('pointercancel',rend);
     });
     const tt=r.items.reduce((a,x)=>a+(x.price?x.price*x.qty:0),0);
-    if(allP){const t=document.createElement('div');t.className='rt';const a=document.createElement('span');a.textContent='المجموع';const b=document.createElement('span');b.textContent=fm(tt);b.style.minWidth='0';b.style.marginLeft=(off-3)+'px';t.append(a,b);rl.appendChild(t)}
+    if(allP){const t=document.createElement('div');t.className='rt';const a=document.createElement('span');a.textContent='المجموع';const b=document.createElement('span');b.textContent=fm(tt);b.style.minWidth='0';b.style.marginLeft=(off-3)+'px';const rc=document.createElement('span');rc.className='rc';rc.style.left=(off+pw+28)+'px';rc.textContent=r.items.length;t.append(a,b,rc);rl.appendChild(t)}
     if(allP){
       const cnt=el.querySelector('.cnt');
       if(r.id===openId){
