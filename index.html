@@ -32,6 +32,7 @@ body{height:100%;overflow:hidden}
 .wrap>.list{flex:1 1 0;min-height:0;overflow:hidden auto;overscroll-behavior:contain;margin:0 -16px -16px;padding:16px 16px;scrollbar-width:none}
 .wrap>.list::-webkit-scrollbar{display:none}
 .wrap>.list>*{flex:none}
+.wrap>.list .item:not(.open):not(.rec){padding-block:var(--cp,12.5px)}
 @media (display-mode:standalone){html,body,.wrap>.list{overscroll-behavior:none}}
 html,body{scrollbar-width:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
@@ -537,7 +538,7 @@ function render(){
     sw.append(bg,el);list.appendChild(sw);
     attachSwipe(el,bg,it);
   });
-  sc.scrollTo(0,toY);
+  fitCards();sc.scrollTo(0,toY);
 }
 const fmtRec=r=>{const m=String(r.date).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';return m[1]+'/'+m[2]+'/'+m[3]};
 const countRec=n=>n<=2?n+' سجل':n<=10?n+' سجلات':n+' سجلاً';
@@ -629,6 +630,15 @@ function renderHist(keepY){
   const hm=$('hmodal');if(!hm.hidden){const r=archive.find(x=>x.id===hRec);if(r){const hb=$('hBody'),sc=hb.scrollTop;fillH(r);hb.scrollTop=sc}else closeH()}
 }
 sc.addEventListener('scroll',()=>$('head').classList.toggle('sc',sc.scrollTop>2),{passive:true});
+function fitCards(){
+  if(!isPWA()||tab==='hist'){list.style.removeProperty('--cp');return}
+  const cs=[...list.querySelectorAll('.item:not(.open)')];if(!cs.length)return;
+  const pad=parseFloat(getComputedStyle(cs[0]).paddingTop),h=Math.min(...cs.map(c=>c.getBoundingClientRect().height))-2*pad+25;
+  const G=10.75,A=list.clientHeight-parseFloat(getComputedStyle(list).paddingTop)-10;
+  const n=Math.max(1,Math.round((A+G)/(h+G))),d=(A+G)/n-G-h;
+  list.style.setProperty('--cp',(Math.abs(d)>8?12.5:12.5+d/2)+'px');
+}
+window.addEventListener('resize',()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT')fitCards()});
 window.addEventListener('touchmove',e=>{if(dragActive)e.preventDefault()},{passive:false});
 function startQ(it,b){
   if(b.querySelector('.qin'))return;
