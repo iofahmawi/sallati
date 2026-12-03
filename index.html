@@ -779,7 +779,7 @@ const setKg=v=>{isKg=!!v;eQL.textContent=isKg?'الوزن':'العدد';setPL()}
 ePL.onclick=e=>{e.preventDefault();const v=parsePrice(ePrice.value),q=parseQ(eQty.value);isGrp=!isGrp;if(v)ePrice.value=String(Math.round((isGrp?v*q:v/q)*10000)/10000);setPL()};
 eQL.onclick=()=>setKg(!isKg);
 const modal=$('modal'),eName=$('eName'),eQty=$('eQty'),eNote=$('eNote'),dmodal=$('dmodal'),ePrice=$('ePrice');
-let sheetIt=null;const smodal=$('smodal');
+let sheetIt=null,sheetQ=0;const smodal=$('smodal');
 const fm2=t=>(+(+t).toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
 function fillS(it){
   $('sName').textContent=it.name;
@@ -798,14 +798,15 @@ function fillS(it){
   if(it.offer&&it.start)$('sOSV').textContent=f(it.start);
   if(it.offer&&it.end)$('sOEV').textContent=f(it.end);
   const n=$('sNote');n.hidden=!it.note;n.textContent=it.note||'';
+  const ch=it.qty!==sheetQ,sd=$('sDel');sd.textContent=ch?'حفظ':'حذف';sd.classList.toggle('danger',!ch);
 }
-function openS(it){sheetIt=it;fillS(it);smodal.hidden=false;pushSh()}
+function openS(it){sheetIt=it;sheetQ=it.qty;fillS(it);smodal.hidden=false;pushSh()}
 function closeS(){smodal.hidden=true;sheetIt=null;popSh()}
 const sheetStep=d=>{const it=sheetIt;if(!it)return;const q=it.qty;let n;if(d>0)n=q<0.25?0.25:q<0.5?0.5:q<0.75?0.75:q<1?1:q+1;else n=q>1?q-1:q>0.75?0.75:q>0.5?0.5:0.25;n=Math.max(0.25,Math.round(n*10000)/10000);if(n===q)return;it.qty=n;save();render();fillS(it)};
 $('sMinus').onclick=()=>sheetStep(-1);
 $('sPlus').onclick=()=>sheetStep(1);
 $('sEdit').onclick=()=>{const it=sheetIt;closeS();if(it)openM(it)};
-$('sDel').onclick=()=>{const it=sheetIt;closeS();if(it)askDelete(it)};
+$('sDel').onclick=()=>{const it=sheetIt,ch=!!it&&it.qty!==sheetQ;closeS();if(it&&!ch)askDelete(it)};
 smodal.addEventListener('click',e=>{if(e.target===smodal)closeS()});
 let hRec=null;
 function fillH(r){const hb=$('hBody');hb.textContent='';hb.appendChild(histEl(r,true))}
