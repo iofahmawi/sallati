@@ -42,10 +42,11 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 h1{font-size:22px;margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-user-select:none;user-select:none}
 h1 svg{color:var(--accent);flex:none;position:relative;top:-2px}
 h1 svg.lst{top:-.5px}
-.hc{direction:ltr;font-size:17px;font-weight:600;color:var(--text);line-height:1;position:relative;top:1px;margin-right:3px;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--border)}
-.hc:empty,.top.s .hc{display:none}
-.tools .hc{flex:none;top:0;margin:0;height:38px;padding:0 12px;display:flex;align-items:center;border-radius:10px;cursor:pointer;-webkit-user-select:none;user-select:none}
-.tools .hc:empty{display:none}
+#curChips{justify-content:center}
+.tot .days{cursor:pointer;min-width:0}
+.tot .days b{margin:0 0 0 calc(24px - .5ch)}
+.tot .days b small{cursor:pointer}
+.tot .days b small::before{content:"";position:absolute;inset:-14px -12px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 0 16px}
 .form{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:10px}
 input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:0 11px;height:42px;width:100%}
@@ -224,7 +225,6 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
   <div class="top">
     <h1><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/></svg><span>القائمة</span></h1>
     <div class="tools">
-      <small class="hc"></small>
       <div class="sbox"><button id="searchBtn" aria-label="بحث"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="q" type="text" placeholder="بحث بالاسم" autocomplete="off" enterkeyhint="search" tabindex="-1"></div>
       <button id="shareBtn" aria-label="مشاركة" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
       <button id="archBtn" aria-label="أرشفة السلة" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></button>
@@ -320,6 +320,14 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
     <div class="btns"><button class="cancel" id="cCancel">إلغاء</button><button class="add" id="cSave">حفظ</button></div>
   </div>
 </div>
+<div class="modal" id="curmodal" hidden>
+  <div class="box">
+    <h2>العملة</h2>
+    <input id="curIn" maxlength="6" autocomplete="off" placeholder="JD">
+    <div class="chips" id="curChips"><button class="chip">JD</button><button class="chip">SAR</button><button class="chip">MAD</button><button class="chip">USD</button><button class="chip">EUR</button></div>
+    <div class="btns"><button class="cancel" id="curCancel">إلغاء</button><button class="add" id="curSave">حفظ</button></div>
+  </div>
+</div>
 <script>
 const KEY='sallati-items',AKEY='sallati-accent';
 try{const a=localStorage.getItem(AKEY);if(a==='green'||a==='purple')document.documentElement.dataset.accent=a}catch(e){}
@@ -343,11 +351,12 @@ let shPush=false;
 const pushSh=()=>{if(shPush)return;try{history.pushState(Object.assign({},history.state||{},{sh:1}),'');shPush=true}catch(e){}};
 const popSh=()=>{if(!shPush)return;shPush=false;try{history.back()}catch(e){}};
 window.addEventListener('popstate',e=>{if(shPush){shPush=false;if(!$('smodal').hidden)closeS();if(!$('hmodal').hidden)closeH();return}const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
+let cur='';
+try{const v=localStorage.getItem('sallati-cur');if(v!==null)cur=v}catch(e){}
 let showTot=true;
 try{if(localStorage.getItem('sallati-total')==='0')showTot=false}catch(e){}
-const setTot=v=>{showTot=v;try{localStorage.setItem('sallati-total',v?'1':'0')}catch(e){}updTot();updSearch()};
+const setTot=v=>{showTot=v;try{localStorage.setItem('sallati-total',v?'1':'0')}catch(e){}render()};
 document.querySelector('h1').onclick=()=>setTot(!showTot);
-document.querySelector('.hc').onclick=()=>setTot(false);
 const $=id=>document.getElementById(id),list=$('list');
 const SV=p=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
 const isPWA=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
@@ -482,6 +491,14 @@ $('cSave').onclick=()=>{
 $('cCancel').onclick=closeCat;
 cmodal.addEventListener('click',e=>{if(e.target===cmodal)closeCat()});
 cName.addEventListener('keydown',e=>{if(e.key==='Enter')$('cSave').click()});
+const curm=$('curmodal'),curIn=$('curIn');
+function openCur(){curIn.value=cur;curm.hidden=false;curIn.focus();curIn.select()}
+const closeCur=()=>{curm.hidden=true};
+$('curSave').onclick=()=>{cur=curIn.value.trim().slice(0,6);try{localStorage.setItem('sallati-cur',cur)}catch(e){}closeCur();render()};
+$('curCancel').onclick=closeCur;
+curm.addEventListener('click',e=>{if(e.target===curm)closeCur()});
+curIn.addEventListener('keydown',e=>{if(e.key==='Enter')$('curSave').click()});
+$('curChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){curIn.value=b.textContent}});
 function fillChips(){
   const box=$('eCats');box.innerHTML='';
   getCats().forEach(c=>{
@@ -495,13 +512,6 @@ function fillChips(){
 eCat.addEventListener('input',fillChips);
 const H_BASKET='<path d="M3 10h18l-1.7 9.3a2 2 0 0 1-2 1.7H6.7a2 2 0 0 1-2-1.7L3 10z"/><path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M9.1 14v3M12 14v3M14.9 14v3"/>',H_LIST='<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>';
 const totOf=()=>items.reduce((a,i)=>a+((tab==='bought')===!!i.done&&i.price?i.price*i.qty:0),0);
-function updSearch(){
-  const n=tab==='hist'?archive.length:items.filter(i=>(tab==='bought')===!!i.done).length;
-   document.querySelector('.sbox').style.display=(n>3*pageSize()||(tab!=='hist'&&(!showTot||totOf()<=0))||qEl.value.trim()||document.querySelector('.top').classList.contains('s'))?'':'none'
-}
-function updTot(){
-  document.querySelector('.hc').textContent=tab==='hist'||!showTot?'':(t=>t>0?(+t.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2}):'')(totOf());
-}
 function render(){
   const keepY=sc.scrollTop;
   list.innerHTML='';
@@ -510,8 +520,6 @@ function render(){
   $('shareBtn').hidden=!((tab==='cart'||tab==='bought')&&items.some(i=>!!i.done===(tab==='bought')));
   const hm='basket',hs=document.querySelector('h1 svg');
   document.querySelector('h1 span').textContent='سلتي';
-  updTot();
-  updSearch();
   if(hs.dataset.m!==hm){hs.dataset.m=hm;hs.innerHTML=hm==='list'?H_LIST:H_BASKET;hs.classList.toggle('lst',hm==='list')}
   renderCats();
   if(tab==='hist'){$('cats').hidden=true;renderHist(keepY);return}
@@ -542,6 +550,17 @@ function render(){
     sw.append(bg,el);list.appendChild(sw);
     attachSwipe(el,bg,it);
   });
+  const tv=totOf();
+  if(showTot&&tv>0){
+    const tc=document.createElement('div');tc.className='item tot';
+    tc.innerHTML='<div class="r1"><div class="info"><div class="name">المجموع</div></div><div class="days"><b></b></div></div>';
+    tc.querySelector('b').textContent=(+tv.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
+    const cs=document.createElement('small');cs.textContent=cur;
+    cs.addEventListener('click',e=>{e.stopPropagation();openCur()});
+    tc.querySelector('b').append(cs);
+    tc.addEventListener('click',()=>setTot(false));
+    list.appendChild(tc);
+  }
   fitCards();sc.scrollTo(0,toY);
 }
 const fmtRec=r=>{const m=String(r.date).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return '';return m[1]+'/'+m[2]+'/'+m[3]};
@@ -1130,7 +1149,7 @@ function liftBox(bx,v){
 }
 function fitModals(){
   const v=window.visualViewport;
-  [modal,dmodal,imodal,amodal,cmodal,armodal].forEach(m=>{
+  [modal,dmodal,imodal,amodal,cmodal,armodal,curm].forEach(m=>{
     const st=m.style,bx=m.firstElementChild;
     if(m.hidden||!v){st.top=st.height=st.bottom=st.alignItems=st.paddingTop=st.paddingBottom='';bx.style.maxHeight=bx.style.overflow=bx.style.transform='';return}
     st.top=v.offsetTop+'px';st.height=v.height+'px';st.bottom='auto';
@@ -1138,7 +1157,7 @@ function fitModals(){
     else{st.alignItems='flex-start';st.paddingTop='8px';st.paddingBottom='0';bx.style.maxHeight='none';bx.style.overflow='visible';liftBox(bx,v)}
   });
 }
-[modal,dmodal,imodal,amodal,cmodal,armodal].forEach(m=>new MutationObserver(fitModals).observe(m,{attributes:true,attributeFilter:['hidden']}));
+[modal,dmodal,imodal,amodal,cmodal,armodal,curm].forEach(m=>new MutationObserver(fitModals).observe(m,{attributes:true,attributeFilter:['hidden']}));
 if(window.visualViewport){visualViewport.addEventListener('resize',fitModals);visualViewport.addEventListener('scroll',fitModals)}
 document.addEventListener('focusin',e=>{const t=e.target;if(!t.closest||!t.closest('.modal .box'))return;setTimeout(fitModals,350)});
 const add=()=>{if($('name').value.trim())openM()};
