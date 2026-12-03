@@ -283,7 +283,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
 <div class="modal" id="imodal" hidden>
   <div class="box">
     <h2>استيراد البنود</h2>
-    <p>سيتم استبدال كل البنود الحالية ببنود الملف وعددها <b id="iCount"></b>.<span id="iArch"></span> هل تريد المتابعة؟</p>
+    <p>ستُستبدل القائمة الحالية بـ <b id="iCount"></b> من الملف.<span id="iArch"></span> هل تريد المتابعة؟</p>
     <div class="btns"><button class="cancel" id="iCancel">إلغاء</button><button class="add danger" id="iConfirm">استبدال</button></div>
   </div>
 </div>
@@ -941,7 +941,7 @@ fileEl.onchange=()=>{
         if(cat)o.cat=cat;if(typeof x.price==='number'&&x.price>0&&isFinite(x.price))o.price=x.grp===true?x.price:Math.round(x.price*10000)/10000;if(x.offer===true)o.offer=true;if(x.offer===true&&typeof x.end==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.end))o.end=x.end;if(x.offer===true&&typeof x.start==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.start))o.start=x.start;if(x.kg===true)o.kg=true;if(x.grp===true&&o.price)o.grp=true;fresh.push(o);
       });
       if(!fresh.length&&!(arch&&arch.length))throw 0;
-      pendingArch=arch||[];$('iArch').textContent=arch&&arch.length?' وسيُستبدل السجل أيضاً بسجل الملف.':archive.length?' وسيُحذف السجل الحالي لأن الملف لا يحتوي سجلاً.':'';
+      pendingArch=arch||[];$('iArch').textContent=arch&&arch.length?' ويُستبدل السجل أيضاً.':archive.length?' ويُحذف السجل الحالي.':'';
       pendingImport=fresh;$('iCount').textContent=countWord(fresh.length);$('imodal').hidden=false;
     }catch(e){toast('الملف غير صالح')}
     fileEl.value='';
