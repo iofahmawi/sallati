@@ -43,7 +43,8 @@ h1{font-size:22px;margin:0;display:flex;align-items:center;gap:8px;cursor:pointe
 h1 svg{color:var(--accent);flex:none;position:relative;top:-2px}
 h1 svg.lst{top:-.5px}
 #curChips{justify-content:center}
-.tot .days{cursor:pointer;min-width:0}
+.tot,.tot .days{cursor:default}
+.tot .days{min-width:0}
 .tot .days b{margin:0 0 0 calc(24px - .5ch)}
 .tot .days b small{cursor:pointer}
 .tot .days b small::before{content:"";position:absolute;inset:-14px -12px}
@@ -558,7 +559,6 @@ function render(){
     const cs=document.createElement('small');cs.textContent=cur;
     cs.addEventListener('click',e=>{e.stopPropagation();openCur()});
     tc.querySelector('b').append(cs);
-    tc.addEventListener('click',()=>setTot(false));
     list.appendChild(tc);
   }
   fitCards();sc.scrollTo(0,toY);
