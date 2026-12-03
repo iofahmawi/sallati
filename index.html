@@ -26,6 +26,8 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 :root[data-theme="dark"][data-accent="purple"]{--accent:#9a7cf2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 .wrap{max-width:520px;margin:0 auto;padding:16px}
 @media (display-mode:standalone){.wrap{padding-top:17px}}
@@ -100,9 +102,11 @@ button.add.danger{background:var(--danger)}
 .dmenu button.dng svg{color:var(--danger)}
 .sw.drag{z-index:5;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:none}
 .sw{-webkit-touch-callout:none}
-.head.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);margin:-16px -16px 0;padding:16px 16px 12px}
+.head.stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);margin:-16px -16px 0;padding:16px 16px 6px}
 .head.stick::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top,0px);background:var(--bg)}
-.head.stick+.list{margin-top:4px}
+.head.stick+.list{margin-top:10px}
+.head.stick::after{content:"";position:absolute;left:0;right:0;top:100%;height:34px;background:linear-gradient(var(--bg) 10%,transparent);pointer-events:none;opacity:0;transition:opacity .2s}
+.head.stick.sc::after{opacity:1}
 @media (display-mode:standalone){.head.stick{margin-top:-17px;padding-top:17px}}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20}
 #toast[hidden]{display:none}
@@ -618,6 +622,7 @@ function renderHist(keepY){
   window.scrollTo(0,toY);
   const hm=$('hmodal');if(!hm.hidden){const r=archive.find(x=>x.id===hRec);if(r){const hb=$('hBody'),sc=hb.scrollTop;fillH(r);hb.scrollTop=sc}else closeH()}
 }
+window.addEventListener('scroll',()=>$('head').classList.toggle('sc',window.scrollY>2),{passive:true});
 window.addEventListener('touchmove',e=>{if(dragActive)e.preventDefault()},{passive:false});
 function startQ(it,b){
   if(b.querySelector('.qin'))return;
