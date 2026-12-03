@@ -143,7 +143,7 @@ button.add.danger{background:var(--danger)}
 .sheetm .sr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:6px 14px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:16px;font-weight:500}
 .sheetm .sr[hidden]{display:none}
 .sheetm .sr>span:last-child{overflow-wrap:anywhere;text-align:end}
-.sheetm #sPV{direction:ltr;min-width:120px;text-align:center}
+.sheetm #sUV,.sheetm #sPV{direction:ltr;min-width:120px;text-align:center}
 .sheetm #sCV,.sheetm #sOSV,.sheetm #sOEV{min-width:120px;text-align:center}
 .sheetm .stp{display:flex;align-items:center;gap:6px}
 .sheetm .stp button{width:32px;height:32px;padding:0;border-radius:9px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:18px;line-height:1;cursor:pointer}
@@ -261,6 +261,7 @@ button.cancel{font:inherit;font-weight:600;color:var(--text);background:transpar
     <h2 id="sName"></h2>
     <p class="sn" id="sNote"></p>
     <div class="sr" id="sQ"><span id="sQL">العدد</span><span class="stp"><button type="button" id="sMinus" aria-label="إنقاص">−</button><b id="sQV"></b><button type="button" id="sPlus" aria-label="زيادة">+</button></span></div>
+    <div class="sr" id="sU"><span>السعر</span><span id="sUV"></span></div>
     <div class="sr" id="sP"><span id="sPL">السعر</span><span id="sPV"></span></div>
     <div class="sr" id="sC"><span>التصنيف</span><span id="sCV"></span></div>
     <div class="sr" id="sOS"><span>بداية العرض</span><span id="sOSV"></span></div>
@@ -789,6 +790,7 @@ function fillS(it){
   $('sMinus').style.visibility=$('sPlus').style.visibility=it.grp&&it.price>0?'hidden':'';
   const hp=!!(it.price>0);
   $('sP').hidden=!hp;
+  $('sU').hidden=!hp||!!it.grp;if(hp)$('sUV').textContent=fm2(it.price);
   if(hp){const tot=it.price*it.qty;
     if(it.grp){$('sPL').textContent='سعر المجموعة';$('sPV').textContent=fm2(tot)}
     else{$('sPL').textContent='المجموع';$('sPV').textContent=fm2(tot)}}
