@@ -338,7 +338,10 @@ function setTab(t){
   }catch(e){}
 }
 try{if(history.state&&history.state.b)history.replaceState(null,'')}catch(e){}
-window.addEventListener('popstate',e=>{const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
+let shPush=false;
+const pushSh=()=>{if(shPush)return;try{history.pushState(Object.assign({},history.state||{},{sh:1}),'');shPush=true}catch(e){}};
+const popSh=()=>{if(!shPush)return;shPush=false;try{history.back()}catch(e){}};
+window.addEventListener('popstate',e=>{if(shPush){shPush=false;if(!$('smodal').hidden)closeS();if(!$('hmodal').hidden)closeH();return}const t=e.state&&e.state.b?(e.state.t||'bought'):'cart';if(t!==tab){tab=t;openId=null;render()}});
 let showTot=true;
 try{if(localStorage.getItem('sallati-total')==='0')showTot=false}catch(e){}
 const setTot=v=>{showTot=v;try{localStorage.setItem('sallati-total',v?'1':'0')}catch(e){}updTot();updSearch()};
@@ -776,8 +779,8 @@ function fillS(it){
   if(it.offer&&it.end)$('sOEV').textContent=f(it.end);
   const n=$('sNote');n.hidden=!it.note;n.textContent=it.note||'';
 }
-function openS(it){sheetIt=it;fillS(it);smodal.hidden=false}
-function closeS(){smodal.hidden=true;sheetIt=null}
+function openS(it){sheetIt=it;fillS(it);smodal.hidden=false;pushSh()}
+function closeS(){smodal.hidden=true;sheetIt=null;popSh()}
 const sheetStep=d=>{const it=sheetIt;if(!it)return;const q=it.qty;let n;if(d>0)n=q<0.25?0.25:q<0.5?0.5:q<0.75?0.75:q<1?1:q+1;else n=q>1?q-1:q>0.75?0.75:q>0.5?0.5:0.25;n=Math.max(0.25,Math.round(n*10000)/10000);if(n===q)return;it.qty=n;save();render();fillS(it)};
 $('sMinus').onclick=()=>sheetStep(-1);
 $('sPlus').onclick=()=>sheetStep(1);
@@ -786,8 +789,8 @@ $('sDel').onclick=()=>{const it=sheetIt;closeS();if(it)askDelete(it)};
 smodal.addEventListener('click',e=>{if(e.target===smodal)closeS()});
 let hRec=null;
 function fillH(r){const hb=$('hBody');hb.textContent='';hb.appendChild(histEl(r,true))}
-function openH(r){hRec=r.id;fillH(r);$('hmodal').hidden=false;$('hBody').scrollTop=0}
-function closeH(){$('hmodal').hidden=true;hRec=null;$('hBody').textContent=''}
+function openH(r){hRec=r.id;fillH(r);$('hmodal').hidden=false;$('hBody').scrollTop=0;pushSh()}
+function closeH(){$('hmodal').hidden=true;hRec=null;$('hBody').textContent='';popSh()}
 $('hCancel').onclick=closeH;
 $('hRecDel').onclick=()=>{const r=archive.find(x=>x.id===hRec);if(r)askDelRec(r)};
 $('hmodal').addEventListener('click',e=>{if(e.target===$('hmodal'))closeH()});
