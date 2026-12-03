@@ -126,8 +126,9 @@ button.add.danger{background:var(--danger)}
 .sheetm .grab{display:flex;justify-content:center;margin:-10px -16px;padding:10px 0 14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .sheetm .grab::before{content:"";width:38px;height:4px;border-radius:999px;background:var(--border)}
 .sheetm .box h2{font-size:17px;overflow-wrap:anywhere;margin:5px 0 9px}
-.sheetm .box p.sn{text-align:start;color:var(--text);font-size:17px;font-weight:500;line-height:1.6;white-space:pre-wrap;margin:0}
-.sheetm .box p.sn.e{color:var(--text);opacity:.6}
+.sheetm .box h2:has(+p.sn:not([hidden])){margin-bottom:2px}
+.sheetm .box p.sn{text-align:center;color:var(--muted);font-size:16px;font-weight:400;line-height:1.5;white-space:pre-wrap;margin:0 0 12px}
+.sheetm .box p.sn.e{opacity:.7}
 .sheetm .box .btns{margin-top:2px}
 #hmodal .box{max-height:88%;overflow:hidden}
 #hmodal #hBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
