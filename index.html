@@ -182,12 +182,13 @@ button.add.danger{background:var(--danger)}
 .stk b{display:block;direction:ltr;font-size:18px;color:var(--accent);overflow-wrap:anywhere}
 .stn{margin:0;text-align:center;font-size:13px;color:var(--muted)}
 #stBody h3{margin:8px 0 0;font-size:14.5px}
+.str+.str{margin-top:2px}
 .str{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:15px;font-weight:500}
-.str>div{display:flex;justify-content:space-between;gap:12px}
+.str>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .str span{overflow-wrap:anywhere;min-width:0}
-.str b{flex:none}
-.str i{display:block;height:5px;margin-top:7px;border-radius:999px;background:var(--border);overflow:hidden}
-.str i::before{content:"";display:block;height:100%;width:var(--w);background:var(--accent)}
+.str b{flex:none;position:relative;top:3px}
+.str i{display:block;height:5px;margin-top:7px;border-radius:999px;background:transparent;overflow:hidden}
+.str i::before{content:"";display:block;height:100%;width:var(--w);background:var(--accent);border-radius:999px}
 .dtm{position:relative}
 #calm{z-index:12}
 #calm .box{max-width:360px;max-height:100%;overflow-y:auto}
