@@ -687,7 +687,7 @@ function updTot(){const t=list.querySelector('.item.tot');if(t)t.classList.toggl
 sc.addEventListener('scroll',()=>{$('head').classList.toggle('sc',sc.scrollTop>2);updTot()},{passive:true});
 function fitCards(){
   const tot=list.querySelector('.item.tot');
-  list.style.paddingBottom='';if(tot)tot.style.bottom='0px';
+  list.style.paddingBottom='';if(tot){tot.style.bottom='0px';tot.style.marginTop='0px'}
   const cs=[...list.querySelectorAll('.item:not(.open):not(.tot)')];
   if(tab==='hist'||!cs.length){list.style.removeProperty('--cp');return}
   const G=10.75;
@@ -701,7 +701,7 @@ function fitCards(){
     // المجموع يقف مكان البطاقة رقم 8 (متصفح) / 9 (PWA) بدون تغيير ارتفاع البطاقات
     const n=pageSize()+1,ch=cs[0].getBoundingClientRect().height,cl=getComputedStyle(list),pt=parseFloat(cl.paddingTop),pb=parseFloat(cl.paddingBottom);
     const bc=list.clientHeight-pt-pb-n*ch-(n-1)*G;
-    const pn=Math.max(0,pb+Math.min(0,bc));list.style.paddingBottom=pn+'px';tot.style.bottom=(bc+pb-pn)+'px';tot.style.setProperty('--af',Math.max(0,Math.min(16,bc+pb))+'px');
+    tot.style.marginTop=Math.max(0,n-1-cs.length)*(ch+G)+'px';const pn=Math.max(0,pb+Math.min(0,bc));list.style.paddingBottom=pn+'px';tot.style.bottom=(bc+pb-pn)+'px';tot.style.setProperty('--af',Math.max(0,Math.min(16,bc+pb))+'px');
   }
 }
 window.addEventListener('resize',()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT'){fitCards();updTot()}});
