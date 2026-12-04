@@ -47,7 +47,7 @@ h1 svg.lst{top:-.5px}
 .wrap>.list .item.tot{position:sticky;bottom:0;z-index:4;box-shadow:0 0 0 6px var(--bg)}
 .item.tot::before{content:"";position:absolute;left:-16px;right:-16px;bottom:calc(100% + 1px);height:36px;background:linear-gradient(transparent,var(--bg) 25px);pointer-events:none;opacity:0;transition:opacity .2s}
 .item.tot.fl::before{opacity:1}
-.item.tot::after{content:"";position:absolute;left:-16px;right:-16px;top:calc(100% + 1px);height:16px;background:var(--bg)}
+.item.tot::after{content:"";position:absolute;left:-16px;right:-16px;top:calc(100% + 1px);height:var(--af,16px);background:var(--bg)}
 .item.tot .name,.item.tot .days b{color:#fff}
 .tot,.tot .days{cursor:default}
 .tot .days{min-width:0}
@@ -687,7 +687,7 @@ function updTot(){const t=list.querySelector('.item.tot');if(t)t.classList.toggl
 sc.addEventListener('scroll',()=>{$('head').classList.toggle('sc',sc.scrollTop>2);updTot()},{passive:true});
 function fitCards(){
   const tot=list.querySelector('.item.tot');
-  if(tot)tot.style.bottom='0px';
+  list.style.paddingBottom='';if(tot)tot.style.bottom='0px';
   const cs=[...list.querySelectorAll('.item:not(.open):not(.tot)')];
   if(tab==='hist'||!cs.length){list.style.removeProperty('--cp');return}
   const G=10.75;
@@ -700,7 +700,8 @@ function fitCards(){
   if(tot){
     // المجموع يقف مكان البطاقة رقم 8 (متصفح) / 9 (PWA) بدون تغيير ارتفاع البطاقات
     const n=pageSize()+1,ch=cs[0].getBoundingClientRect().height,cl=getComputedStyle(list),pt=parseFloat(cl.paddingTop),pb=parseFloat(cl.paddingBottom);
-    tot.style.bottom=(list.clientHeight-pt-pb-n*ch-(n-1)*G)+'px';
+    const bc=list.clientHeight-pt-pb-n*ch-(n-1)*G;
+    const pn=Math.max(0,pb+Math.min(0,bc));list.style.paddingBottom=pn+'px';tot.style.bottom=(bc+pb-pn)+'px';tot.style.setProperty('--af',Math.max(0,Math.min(16,bc+pb))+'px');
   }
 }
 window.addEventListener('resize',()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT'){fitCards();updTot()}});
