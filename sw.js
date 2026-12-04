@@ -1,4 +1,4 @@
-const CACHE = 'sallati-v15';
+const CACHE = 'sallati-v16';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-1440.png'];
 
 self.addEventListener('install', e => {
