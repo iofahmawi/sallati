@@ -133,6 +133,7 @@ button.add.danger{background:var(--danger)}
 .sheetm .box p.sn.e{opacity:.7}
 .sheetm .box .btns{margin-top:2px}
 #hmodal .box{max-height:88%;overflow:hidden}
+#hmodal #hBody h2{margin:.5px 0 13.5px}
 #hmodal #hBody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin-bottom:8px}
 #hmodal #hBody{scrollbar-width:none}
 #hmodal #hBody::-webkit-scrollbar,.sheetm .box::-webkit-scrollbar{display:none}
@@ -602,7 +603,6 @@ function histEl(r,open){
     const fm=t=>t.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
     const tt=r.items.reduce((a,x)=>a+(x.price?x.price*x.qty:0),0),np=r.items.filter(x=>!(x.price>0)).length;
     const money=(t,c,v)=>{const b=mk(t,c,fm(v));if(cur)b.append(mk('small','',cur));return b};
-    const m=String(r.date).match(/^(\d{4})-(\d{2})-(\d{2})$/),day=m?['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][new Date(+m[1],m[2]-1,+m[3]).getDay()]:'';
     const el=mk('div',open?'recv':'item rec'),rl=mk('div','rl');
     if(open){
       const k=mk('div','stk rtot');
@@ -612,7 +612,7 @@ function histEl(r,open){
       if(np&&tt>0)el.append(mk('p','stn rnp','أغراض بدون سعر (غير محسوبة بالمجموع): '+np));
       el.append(rl);
     }else{
-      const r1=mk('div','r1'),info=mk('div','info'),name=mk('div','name',(day?day+' ':'')+'\u2066'+fmtRec(r)+'\u2069');
+      const r1=mk('div','r1'),info=mk('div','info'),name=mk('div','name',fmtRec(r));
       info.append(name);r1.append(info);
       if(tt>0)r1.append(money('div','cnt',tt));
       el.append(r1);
