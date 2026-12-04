@@ -691,12 +691,13 @@ function fitCards(){
   const cs=[...list.querySelectorAll('.item:not(.open):not(.tot)')];
   if(tab==='hist'||!cs.length){list.style.removeProperty('--cp');return}
   const G=10.75;
-  if(isPWA()){
+  {
+    // البطاقات تملأ بالضبط n خانات (8 متصفح / 9 PWA) والمسافة تحت آخر بطاقة = المسافة بين البطاقات
     const pad=parseFloat(getComputedStyle(cs[0]).paddingTop),h=Math.min(...cs.map(c=>c.getBoundingClientRect().height))-2*pad+25;
-    const A=list.clientHeight-parseFloat(getComputedStyle(list).paddingTop)-10;
-    const n=Math.max(1,Math.round((A+G)/(h+G))),d=(A+G)/n-G-h;
-    list.style.setProperty('--cp',(Math.abs(d)>8?12.5:12.5+d/2)+'px');
-  }else list.style.removeProperty('--cp');
+    const A=list.clientHeight-parseFloat(getComputedStyle(list).paddingTop)-G;
+    const n=pageSize()+1,d=(A+G)/n-G-h;
+    if(Math.abs(d)>8)list.style.removeProperty('--cp');else list.style.setProperty('--cp',(12.5+d/2)+'px');
+  }
   if(tot){
     // المجموع يقف مكان البطاقة رقم 8 (متصفح) / 9 (PWA) بدون تغيير ارتفاع البطاقات
     const n=pageSize()+1,ch=cs[0].getBoundingClientRect().height,cl=getComputedStyle(list),pt=parseFloat(cl.paddingTop),pb=parseFloat(cl.paddingBottom);
