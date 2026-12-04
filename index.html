@@ -44,10 +44,10 @@ h1 svg{color:var(--accent);flex:none;position:relative;top:-2px}
 h1 svg.lst{top:-.5px}
 #curChips{justify-content:center}
 .item.tot{background:var(--accent);border-color:var(--accent)}
-.wrap>.list .item.tot{position:sticky;bottom:0;z-index:4}
-.item.tot::before{content:"";position:absolute;left:-16px;right:-16px;bottom:calc(100% - 14px);height:27px;pointer-events:none;background:radial-gradient(circle at 100% 100%,transparent 13.5px,var(--bg) 14px) left 15px bottom 1px/14px 14px no-repeat,radial-gradient(circle at 0 100%,transparent 13.5px,var(--bg) 14px) right 15px bottom 1px/14px 14px no-repeat,linear-gradient(var(--bg),var(--bg)) left 0 top 10px/100% 3px no-repeat,var(--fade,linear-gradient(transparent,transparent)) left 0 top 0/100% 10px no-repeat}
-.item.tot.fl::before{--fade:linear-gradient(transparent,var(--bg))}
-.item.tot::after{content:"";position:absolute;left:-16px;right:-16px;top:calc(100% - 14px);height:calc(var(--af,16px) + 15px);pointer-events:none;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--bg) 14px) left 15px top 1px/14px 14px no-repeat,radial-gradient(circle at 0 0,transparent 13.5px,var(--bg) 14px) right 15px top 1px/14px 14px no-repeat,linear-gradient(var(--bg),var(--bg)) left 0 bottom 0/100% calc(var(--af,16px) + 1px) no-repeat}
+.wrap>.list .item.tot{position:sticky;bottom:0;z-index:4;box-shadow:0 0 0 6px var(--bg)}
+.item.tot::before{content:"";position:absolute;left:-16px;right:-16px;bottom:calc(100% + 1px);height:16px;background:linear-gradient(transparent,var(--bg) 16px);pointer-events:none;opacity:0;transition:opacity .2s}
+.item.tot.fl::before{opacity:1}
+.item.tot::after{content:"";position:absolute;left:-16px;right:-16px;top:calc(100% + 1px);height:var(--af,16px);background:var(--bg)}
 .item.tot .name,.item.tot .days b{color:#fff}
 .tot,.tot .days{cursor:default}
 .tot .days{min-width:0}
@@ -118,8 +118,8 @@ button.add.danger{background:var(--danger)}
 .dmenu button.dng svg{color:var(--danger)}
 .sw.drag{z-index:5;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:none}
 .sw{-webkit-touch-callout:none}
-.head.stick{position:relative;z-index:6;background:var(--bg);margin:-16px -16px 0;padding:16px 16px 3px}
-.wrap>.head.stick+.list{margin-top:0;padding-top:13px}
+.head.stick{position:relative;z-index:6;background:var(--bg);margin:-16px -16px 0;padding:16px 16px 6px}
+.wrap>.head.stick+.list{margin-top:0;padding-top:10px}
 .head.stick::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--bg),transparent);pointer-events:none;opacity:0;transition:opacity .2s}
 .head.stick.sc::after{opacity:1}
 @media (display-mode:standalone){.head.stick{margin-top:-17px;padding-top:17px}}
