@@ -196,7 +196,7 @@ button.add.danger{background:var(--danger)}
 .calh b{font-size:15.5px;font-weight:600}
 .calh button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:10px;background:var(--bg);color:var(--text);cursor:pointer}
 .calg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.calg span{text-align:center;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.calg span{text-align:center;font-size:13px;color:var(--muted);white-space:nowrap}
 .calg button{aspect-ratio:1;min-width:0;padding:0;font:inherit;font-size:14.5px;font-weight:500;color:var(--text);background:var(--bg);border:1.5px solid transparent;border-radius:10px;cursor:pointer}
 .calg button.td{border-color:var(--accent)}
 .calg button.in{background:color-mix(in srgb,var(--accent) 18%,var(--bg))}
@@ -824,8 +824,8 @@ const cName_=k=>{const a=k.split('-');return +a[2]+' '+MON[a[1]-1]+(+a[0]===new 
 function drawCal(){
   $('calT').textContent=MON[cM]+' '+cY;
   const g=$('calG');g.textContent='';
-  ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'].forEach(n=>{const x=document.createElement('span');x.textContent=n;g.appendChild(x)});
-  const lead=new Date(cY,cM,1).getDay(),len=new Date(cY,cM+1,0).getDate(),today=ymd(new Date());
+  ['سبت','أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة'].forEach(n=>{const x=document.createElement('span');x.textContent=n;g.appendChild(x)});
+  const lead=(new Date(cY,cM,1).getDay()+1)%7,len=new Date(cY,cM+1,0).getDate(),today=ymd(new Date());
   for(let i=0;i<lead;i++)g.appendChild(document.createElement('i'));
   for(let d=1;d<=len;d++){const k=cKey(cY,cM,d),b=document.createElement('button');b.type='button';b.textContent=d;
     if(k===today)b.classList.add('td');
