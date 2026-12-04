@@ -687,18 +687,21 @@ function updTot(){const t=list.querySelector('.item.tot');if(t)t.classList.toggl
 sc.addEventListener('scroll',()=>{$('head').classList.toggle('sc',sc.scrollTop>2);updTot()},{passive:true});
 function fitCards(){
   const tot=list.querySelector('.item.tot');
-  if(tab==='hist'||(!isPWA()&&!tot)){list.style.removeProperty('--cp');return}
-  const cs=[...list.querySelectorAll('.item:not(.open):not(.tot)')];if(!cs.length)return;
-  const pad=parseFloat(getComputedStyle(cs[0]).paddingTop),h=Math.min(...cs.map(c=>c.getBoundingClientRect().height))-2*pad+25;
+  if(tot)tot.style.bottom='0px';
+  const cs=[...list.querySelectorAll('.item:not(.open):not(.tot)')];
+  if(tab==='hist'||!cs.length){list.style.removeProperty('--cp');return}
+  const G=10.75;
+  if(isPWA()){
+    const pad=parseFloat(getComputedStyle(cs[0]).paddingTop),h=Math.min(...cs.map(c=>c.getBoundingClientRect().height))-2*pad+25;
+    const A=list.clientHeight-parseFloat(getComputedStyle(list).paddingTop)-10;
+    const n=Math.max(1,Math.round((A+G)/(h+G))),d=(A+G)/n-G-h;
+    list.style.setProperty('--cp',(Math.abs(d)>8?12.5:12.5+d/2)+'px');
+  }else list.style.removeProperty('--cp');
   if(tot){
-    const G=10.75,H=list.clientHeight-parseFloat(getComputedStyle(list).paddingTop)-16,T0=tot.getBoundingClientRect().height-2*pad+25;
-    const nm=Math.floor((H-T0)/(h+G));let d=0;
-    if(cs.length>nm){let best=null;for(const n of [nm+1,nm]){if(n<1||n>cs.length)continue;const x=(H-T0-n*(h+G))/(n+1);if(x<-6)continue;if(!best||Math.abs(x)<Math.abs(best))best=x}d=best===null?0:Math.min(best,12)}
-    list.style.setProperty('--cp',(12.5+d/2)+'px');return;
+    // المجموع يقف مكان البطاقة رقم 8 (متصفح) / 9 (PWA) بدون تغيير ارتفاع البطاقات
+    const n=pageSize()+1,ch=cs[0].getBoundingClientRect().height,cl=getComputedStyle(list),pt=parseFloat(cl.paddingTop),pb=parseFloat(cl.paddingBottom);
+    tot.style.bottom=(list.clientHeight-pt-pb-n*ch-(n-1)*G)+'px';
   }
-  const G=10.75,A=list.clientHeight-parseFloat(getComputedStyle(list).paddingTop)-10;
-  const n=Math.max(1,Math.round((A+G)/(h+G))),d=(A+G)/n-G-h;
-  list.style.setProperty('--cp',(Math.abs(d)>8?12.5:12.5+d/2)+'px');
 }
 window.addEventListener('resize',()=>{const a=document.activeElement;if(!a||a.tagName!=='INPUT'){fitCards();updTot()}});
 window.addEventListener('touchmove',e=>{if(dragActive)e.preventDefault()},{passive:false});
